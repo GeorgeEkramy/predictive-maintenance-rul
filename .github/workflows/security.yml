@@ -56,7 +56,8 @@ jobs:
       - name: Audit Python runtime dependencies
         run: |
           pip install pip-audit==2.10.1
-          pip-audit .
+          # One advisory without a fixed release, accepted with reasons in issue #3.
+          pip-audit . --ignore-vuln CVE-2026-92786
 
   secrets:
     name: Secret scan
