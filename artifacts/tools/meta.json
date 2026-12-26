@@ -1,0 +1,68 @@
+{
+ "levels": {
+  "watch": 0.1,
+  "high": 0.5
+ },
+ "ranges": {
+  "air_k": [
+   295.3,
+   304.5
+  ],
+  "process_k": [
+   305.7,
+   313.8
+  ],
+  "speed_rpm": [
+   1168.0,
+   2886.0
+  ],
+  "torque_nm": [
+   3.8,
+   76.6
+  ],
+  "wear_min": [
+   0.0,
+   253.0
+  ],
+  "grade": [
+   0.0,
+   2.0
+  ]
+ },
+ "metrics": {
+  "failure": {
+   "cases": 339,
+   "pr_auc": 0.88,
+   "roc_auc": 0.979,
+   "recall": 0.773,
+   "precision": 0.926
+  },
+  "heat": {
+   "cases": 115,
+   "pr_auc": 1.0,
+   "roc_auc": 1.0,
+   "recall": 0.991,
+   "precision": 1.0
+  },
+  "power": {
+   "cases": 95,
+   "pr_auc": 0.923,
+   "roc_auc": 0.999,
+   "recall": 0.842,
+   "precision": 0.879
+  },
+  "overstrain": {
+   "cases": 98,
+   "pr_auc": 0.992,
+   "roc_auc": 1.0,
+   "recall": 0.939,
+   "precision": 0.968
+  }
+ },
+ "sha256": {
+  "failure.txt.gz": "bca90a5171f01791bf1959348561887d5d46f671a070d733cd33958bb0426593",
+  "heat.txt.gz": "c42de862d218022410b7e931373a8164f7c4f1c12959c895199f4fba7cf04153",
+  "power.txt.gz": "9b8f4704535c3869ed293302a8068945798d3a8855571a16a0c8ae48762aa600",
+  "overstrain.txt.gz": "1f085bbcda1e50c2e61904dfb3dd334a2bd246c755db20124e630243a820f256"
+ }
+}

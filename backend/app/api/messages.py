@@ -1,7 +1,13 @@
 """Turns validation failures into sentences a person can act on, never repeating what was typed."""
 
 LABELS = {
+    "air_c": "Air temperature",
     "asset": "Machine name",
+    "grade": "Quality grade",
+    "process_c": "Process temperature",
+    "speed_rpm": "Rotation speed",
+    "torque_nm": "Torque",
+    "wear_min": "Tool wear",
     "current_password": "Current password",  # nosec B105
     "name": "Name",
     "new_password": "New password",  # nosec B105

@@ -2,6 +2,7 @@
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,12 +17,13 @@ from foresight_ml import __version__
 
 from . import bootstrap
 from .api.messages import explain
-from .api.routes import account, admin, auth, checks, health
+from .api.routes import account, admin, auth, checks, health, tools
 from .core.config import Settings, get_settings
 from .core.errors import AppError, ConflictError, InvalidInputError, UnavailableError
 from .core.logging import configure_logging, request_id
 from .core.security import Argon2Hasher, SecretBox, TokenService
 from .infrastructure.db import build_sessions
+from .infrastructure.models import load_all
 from .infrastructure.rate_limit import build_rate_limiter
 from .middleware import BodyLimitMiddleware, ObservabilityMiddleware, SecurityHeadersMiddleware
 from .site import Site
@@ -35,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        app.state.models = load_all(Path(settings.artifacts_dir))
         bootstrap.run(settings, app.state.sessions, app.state.hasher)
         yield
 
@@ -67,7 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(ObservabilityMiddleware)
 
     _add_error_handlers(app)
-    routers = (auth, account, checks, admin)
+    routers = (auth, account, checks, admin, tools)
     for router in (module.router for module in routers):
         app.include_router(router, prefix="/api/v1")
     app.include_router(health.router)
