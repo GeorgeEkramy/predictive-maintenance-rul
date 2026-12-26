@@ -69,6 +69,7 @@ export interface BearingResult {
   probability: number;
   band: Severity;
   part: "inner" | "ball" | "outer" | null;
+  knocks: boolean;
   shape: Record<string, number>;
   marks: Record<"inner" | "ball" | "outer", number>;
   spectrum_hz: number[];

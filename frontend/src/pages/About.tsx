@@ -18,7 +18,7 @@ const CHECKS = [
   {
     name: msg("Bearing"),
     learnt: msg("Vibration recordings of healthy and damaged bearings from the Case Western Reserve University test rig."),
-    measured: msg("On a damage size it had never seen, it told damaged from healthy at least 99 times in 100, and named the part about 2 times in 3."),
+    measured: msg("On a damage size it had never seen, it told damaged from healthy at least 99 times in 100, and named the part about 2 times in 3. A second, physics-only rule flagged 35 of 36 damaged recordings and none of the healthy ones."),
     limit: msg("One test rig, with damage made on purpose. Real wear looks less clean."),
   },
   {

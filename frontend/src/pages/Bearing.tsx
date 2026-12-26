@@ -90,9 +90,9 @@ export default function Bearing() {
           <Verdict id={result.check_id} band={result.band} label={t("Chance of damage")} value={chance(result.probability)}>
             {result.part && (
               <p>
-                {t("The knocks repeat at the rate of the {part}. Naming the part is right about two times in three, so inspect the whole bearing.", {
-                  part: t(PARTS[result.part]),
-                })}
+                {result.probability >= 0.5
+                  ? t("The knocks repeat at the rate of the {part}. Naming the part is right about two times in three, so inspect the whole bearing.", { part: t(PARTS[result.part]) })
+                  : t("The model, which learnt on one test rig, sees little damage, but knocks repeat clearly at the rate of the {part}. Have the bearing inspected.", { part: t(PARTS[result.part]) })}
               </p>
             )}
             <SeriesChart
