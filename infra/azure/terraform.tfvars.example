@@ -1,0 +1,16 @@
+# cp terraform.tfvars.example terraform.tfvars
+subscription_id    = "00000000-0000-0000-0000-000000000000"
+deployer_ip_ranges = ["203.0.113.10"] # the public address of the machine running Terraform
+# alert_email      = "you@example.com"
+
+# A public showcase: visitors can try the demo or create their own account.
+# demo   = true
+# signup = true
+
+# Front Door Premium with a web application firewall (about US$330 a month before traffic).
+# enable_waf = true
+
+# Production: survive the loss of a zone. Burstable database sizes cannot do this.
+# environment       = "prod"
+# high_availability = true
+# db_sku            = "GP_Standard_D2ds_v5"

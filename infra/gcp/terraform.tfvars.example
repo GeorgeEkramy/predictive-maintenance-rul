@@ -1,0 +1,17 @@
+# cp terraform.tfvars.example terraform.tfvars
+project = "your-project-id"
+# alert_email = "you@example.com"
+
+# A public showcase: visitors can try the demo or create their own account.
+# demo   = true
+# signup = true
+
+# A global load balancer with a Cloud Armor firewall. Needs a domain whose A record you point at the address
+# printed after apply; the certificate is issued once it resolves.
+# enable_waf = true
+# domain     = "foresight.example.com"
+
+# Production: survive the loss of a zone.
+# environment       = "prod"
+# high_availability = true
+# db_tier           = "db-custom-2-7680"

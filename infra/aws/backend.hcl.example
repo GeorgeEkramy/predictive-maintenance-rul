@@ -1,0 +1,7 @@
+# cp backend.hcl.example backend.hcl && terraform init -backend-config=backend.hcl
+# The bucket must exist, have versioning on and be private.
+bucket       = "your-terraform-state-bucket"
+key          = "foresight/aws/terraform.tfstate"
+region       = "eu-central-1"
+encrypt      = true
+use_lockfile = true

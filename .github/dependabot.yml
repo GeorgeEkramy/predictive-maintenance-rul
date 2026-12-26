@@ -16,3 +16,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: terraform
+    directories: [/infra/aws, /infra/azure, /infra/gcp]
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: /deploy/docker
+    schedule:
+      interval: weekly
