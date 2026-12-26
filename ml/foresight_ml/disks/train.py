@@ -26,7 +26,8 @@ def rule_of_thumb(rows: np.ndarray) -> np.ndarray:
     return (np.nan_to_num(rows[:, columns]) > 0).any(axis=1)
 
 
-def measure(score, failing, drives: pd.Series, thresholds: dict[str, float]) -> dict:
+def measure(score, failing, drives: pd.Series, thresholds: dict[str, float], unreadable) -> dict:
+    """``unreadable`` rows are at the high level whatever their score, as in serving."""
     out = {
         "rows": len(failing),
         "failing_rows": int(failing.sum()),
@@ -35,7 +36,7 @@ def measure(score, failing, drives: pd.Series, thresholds: dict[str, float]) -> 
     out["roc_auc"] = round(float(roc_auc_score(failing, score)), 3)
     out["pr_auc_on_sample"] = round(float(average_precision_score(failing, score)), 3)
     for name, level in thresholds.items():
-        flagged = score >= level
+        flagged = (score >= level) | unreadable
         out[name] = {
             "failing_readings_flagged": round(float(flagged[failing].mean()), 3),
             "healthy_readings_flagged": round(float(flagged[~failing].mean()), 4),
@@ -68,7 +69,11 @@ def main(train: list[Path], valid: Path, test: Path, out: Path, settings: dict) 
     score = booster.predict(tx)
     flagged = rule_of_thumb(tx)
     metrics = {
-        "model": measure(score, ty, drives, thresholds),
+        "model": measure(score, ty, drives, thresholds, features.losing_data(tx)),
+        "unreadable_data_rule": {
+            "failing_readings_flagged": round(float(features.losing_data(tx)[ty].mean()), 3),
+            "healthy_readings_flagged": round(float(features.losing_data(tx)[~ty].mean()), 4),
+        },
         "rule_of_thumb": {
             "failing_readings_flagged": round(float(flagged[ty].mean()), 3),
             "healthy_readings_flagged": round(float(flagged[~ty].mean()), 4),

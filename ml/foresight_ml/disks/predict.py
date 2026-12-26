@@ -41,6 +41,8 @@ class DiskModel:
             for i in order
         ]
         thresholds = self.meta["thresholds"]
-        band = "high" if score >= thresholds["high"] else "watch" if score >= thresholds["watch"] else "ok"
+        # unreadable data means act now, whatever the model thinks of the rest
+        act = score >= thresholds["high"] or features.losing_data(row)[0]
+        band = "high" if act else "watch" if score >= thresholds["watch"] else "ok"
         share = self.meta["healthy_share"]
         return DiskRisk(corrected(score, share), self.meta["usual"], band, reasons)

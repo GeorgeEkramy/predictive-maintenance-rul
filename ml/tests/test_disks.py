@@ -135,3 +135,4 @@ def test_a_saved_disk_model_never_gets_safer_with_more_bad_sectors(tmp_path):
     assert metrics["model"]["roc_auc"] > 0.9
     assert risks == sorted(risks)
     assert model.assess({5: 80}, 4.0).reasons[0][0] == "smart_5"
+    assert model.assess({187: 1, 197: 1}, 4.0).band == "high"
