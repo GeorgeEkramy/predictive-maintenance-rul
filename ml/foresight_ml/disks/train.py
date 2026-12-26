@@ -59,7 +59,7 @@ def main(train: list[Path], valid: Path, test: Path, out: Path, settings: dict) 
         lgb.Dataset(x, y),
         settings["max_rounds"],
         valid_sets=[lgb.Dataset(vx, vy)],
-        callbacks=[lgb.early_stopping(100, verbose=False)],
+        callbacks=[lgb.early_stopping(200, verbose=False)],
     )
     healthy = booster.predict(vx)[~vy]
     thresholds = {
