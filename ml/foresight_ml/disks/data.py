@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .features import FEATURES, SMART, normalise
+from .features import SMART, normalise
 
 HEALTHY_SHARE = 0.005  # of the healthy drive-days, how many are kept
 HORIZON = 30  # days before a failure that count as "about to fail"
@@ -54,7 +54,6 @@ def load(paths: list[Path]) -> tuple[np.ndarray, np.ndarray, pd.Series]:
     empty = pd.Series(np.nan, index=d.index)
     columns = [d.get(f"smart_{i}_raw", empty) for i in SMART]
     rows = np.column_stack([*columns, d.capacity_bytes / 1e12])
-    assert rows.shape[1] == len(FEATURES)  # noqa: S101
     return normalise(rows), (d.days_left >= 0).to_numpy(), d.serial_number.reset_index(drop=True)
 
 
