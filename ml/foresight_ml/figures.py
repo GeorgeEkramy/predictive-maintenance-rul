@@ -173,10 +173,10 @@ def anomalies(folder: Path) -> None:
 
 
 def engines(folder: Path) -> None:
-    found = metrics("engines")
-    names = [n for n in found["test"]]
+    found = metrics("engines")["test"]["mixture"]
+    names = list(found)
     figure, axes = plt.subplots(figsize=(8, 4), layout="constrained")
-    values = {n: [found["test"][s][n] for s in names] for n in ("rmse", "rmse_clipped")}
+    values = {n: [found[s][n] for s in names] for n in ("rmse", "rmse_clipped")}
     bars(
         axes,
         names,

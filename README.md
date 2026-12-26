@@ -2,7 +2,7 @@
 
 Find out what is about to break, while there is still time to plan the repair.
 
-{{LIVE}}
+**[Try it live](https://foresight-maintenance.vercel.app)**: press *Try the demo*. No account needed, and every check has an example file. Free hosting, so the first page can take a few seconds to wake.
 
 [![CI](https://github.com/GeorgeEkramy/predictive-maintenance-rul/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/predictive-maintenance-rul/actions/workflows/ci.yml)
 [![Security](https://github.com/GeorgeEkramy/predictive-maintenance-rul/actions/workflows/security.yml/badge.svg)](https://github.com/GeorgeEkramy/predictive-maintenance-rul/actions/workflows/security.yml)
@@ -94,6 +94,7 @@ A damaged bearing knocks. The knocks are hard to see in the raw vibration and ea
 |---|---|
 | ![Machine fleet page](docs/screenshots/fleet.png) | ![Hard disk page](docs/screenshots/disk.png) |
 | ![Bearing page](docs/screenshots/bearing.png) | ![Machine log page in Arabic](docs/screenshots/log-arabic.png) |
+| ![Jet engine page](docs/screenshots/engine.png) | ![Replacement planner page](docs/screenshots/parts.png) |
 
 - **To-do list:** everything found, most urgent first; mark done with a note, reopen, delete, export to CSV.
 - **Examples:** every check has a file to try it with.
@@ -226,7 +227,9 @@ check takes about 0.2 s under this load. The API keeps no state, so more replica
 ## Deploy to the cloud
 
 [`Dockerfile.vercel`](Dockerfile.vercel) is the whole app in one container, for hosts that run a container from a
-repository. For production, [`infra/`](infra) has Terraform for AWS, Azure and Google Cloud: private database and
+repository. The live demo runs it on Vercel with a Neon Postgres database; set `FORESIGHT_DATABASE_URL` (or
+`DATABASE_URL`), `FORESIGHT_JWT_SECRET`, `FORESIGHT_ADMIN_PASSWORD`, `PORT=8000` and `FORESIGHT_ALLOWED_HOSTS`. The
+host limits a request to about 4.5 MB, so the browser sends large uploads compressed. For production, [`infra/`](infra) has Terraform for AWS, Azure and Google Cloud: private database and
 cache, a firewall, autoscaling, alarms and secrets that stay out of the state file. These stacks are tested against
 mocked clouds in CI and have **not** been applied to a real account.
 
