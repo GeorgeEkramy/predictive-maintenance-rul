@@ -56,7 +56,7 @@ class EngineModel:
         return bool((np.abs(scores) > 8).mean() > 0.05)
 
     def interval(self, estimate: float) -> tuple[float, float]:
-        """The range that held the truth 8 times in 10 on training engines held out, 73 in 100 on NASA's test set."""
+        """It held the truth 8 times in 10 on held-out training engines, 73 in 100 on NASA's test."""
         for band in self.meta["intervals"]:
             if estimate <= band["up_to"]:
                 break

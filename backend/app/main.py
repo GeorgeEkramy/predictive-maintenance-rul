@@ -17,7 +17,20 @@ from foresight_ml import __version__
 
 from . import bootstrap
 from .api.messages import explain
-from .api.routes import account, admin, auth, bearings, checks, disks, engines, fleet, health, logs, parts, tools
+from .api.routes import (
+    account,
+    admin,
+    auth,
+    bearings,
+    checks,
+    disks,
+    engines,
+    fleet,
+    health,
+    logs,
+    parts,
+    tools,
+)
 from .core.config import Settings, get_settings
 from .core.errors import AppError, ConflictError, InvalidInputError, UnavailableError
 from .core.logging import configure_logging, request_id
