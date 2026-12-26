@@ -1,0 +1,84 @@
+# Edge proxy: serves the console and load-balances the API replicas.
+# The ${...} values are filled in when the container starts; see web.Dockerfile for their defaults.
+
+# Docker's DNS. "resolve" below re-reads it, so replicas can be added or replaced at runtime.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+upstream api {
+    zone api 64k;
+    least_conn;
+    server ${API_UPSTREAM} max_fails=2 fail_timeout=10s;
+    keepalive 32;
+}
+
+# Azure Front Door's addresses are shared by all its customers, so behind it the ID of our own profile is required
+# too. FRONT_DOOR_ID "any" turns this off. Health probes come from the platform and are not asked.
+map "${FRONT_DOOR_ID}/$http_x_azure_fdid" $through_our_edge {
+    default 0;
+    "~^any/" 1;
+    "~^([^/]+)/\1$" 1;
+}
+
+# First line of defence against floods. The API applies finer limits per user and route.
+limit_req_zone $binary_remote_addr zone=edge:10m rate=${EDGE_RATE};
+
+server {
+    listen 8080;
+    server_tokens off;
+    client_max_body_size 12m; # logs and vibration recordings are large
+    client_body_timeout 30s;
+    client_header_timeout 10s;
+    root /usr/share/nginx/html;
+
+    # Behind a cloud load balancer or firewall, take the visitor's address from the header it sets (of a list, the
+    # last entry). Ignored from anyone else.
+    set_real_ip_from ${TRUSTED_PROXY_CIDR};
+    real_ip_header ${REAL_IP_HEADER};
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    # Overwrite, never append: a client must not be able to choose the address it is rate limited by.
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Request-ID $request_id;
+    # Replicas are on the same network. A short timeout narrows the moment in which a request still connecting to
+    # a dead replica meets a refreshed replica list, which nginx answers with 502.
+    proxy_connect_timeout 1s;
+    proxy_read_timeout 120s; # a large log takes a while to judge
+    # Retried only for requests that are safe to repeat (nginx never retries POST by default).
+    proxy_next_upstream error timeout http_502 http_503;
+
+    # The API sets its own security headers, so none are added here.
+    location /api/ {
+        if ($through_our_edge = 0) { return 403; }
+        limit_req zone=edge burst=60 nodelay;
+        limit_req_status 429;
+        proxy_pass http://api;
+    }
+
+    location = /healthz {
+        access_log off;
+        # Load balancers probe by IP address, which the API's host allow-list would refuse.
+        proxy_set_header Host localhost;
+        proxy_set_header Connection "";
+        proxy_pass http://api;
+    }
+
+    location /assets/ {
+        if ($through_our_edge = 0) { return 403; }
+        include snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        if ($through_our_edge = 0) { return 403; }
+        include snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /index.html;
+    }
+}

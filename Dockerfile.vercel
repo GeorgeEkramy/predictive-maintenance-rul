@@ -1,0 +1,37 @@
+# One container with the web app and the API, for hosting on Vercel (or any host that runs a Dockerfile).
+# The images in deploy/docker/ are the ones for real deployments: several replicas behind nginx.
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS web
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend ./
+RUN npm run build
+
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS build
+WORKDIR /src
+COPY pyproject.toml README.md LICENSE ./
+COPY ml ml
+COPY backend backend
+RUN python -m venv /venv \
+    && /venv/bin/pip install --no-cache-dir . \
+    && /venv/bin/pip uninstall --yes pip
+
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall --yes pip
+COPY --from=build /venv /venv
+COPY artifacts /srv/artifacts
+COPY --from=web /app/dist /srv/web
+ENV PATH=/venv/bin:$PATH \
+    FORESIGHT_ENVIRONMENT=production \
+    FORESIGHT_ARTIFACTS_DIR=/srv/artifacts \
+    FORESIGHT_STATIC_DIR=/srv/web \
+    FORESIGHT_CORS_ORIGINS="[]" \
+    PORT=8000 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+USER 10001:10001
+WORKDIR /srv
+EXPOSE 8000
+# DATABASE_URL is what hosted databases set. Without one, data lives in a file that goes when the host sleeps.
+CMD ["sh", "-c", "export FORESIGHT_DATABASE_URL=\"${FORESIGHT_DATABASE_URL:-${DATABASE_URL:-sqlite:////tmp/foresight.db}}\"; exec uvicorn --factory app.main:create_app --host 0.0.0.0 --port $PORT --proxy-headers --no-server-header --no-access-log --timeout-graceful-shutdown 20"]

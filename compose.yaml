@@ -1,0 +1,78 @@
+# docker compose up --build   then open http://localhost:8080   (copy .env.example to .env first)
+name: foresight
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: foresight
+      POSTGRES_USER: foresight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "foresight"]
+      interval: 5s
+      retries: 10
+    networks: [data]
+
+  redis: # shared rate-limit counters, so limits hold across replicas
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-ttl"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    networks: [data]
+
+  api:
+    <<: *hardened
+    build: { context: ., dockerfile: deploy/docker/api.Dockerfile }
+    deploy:
+      replicas: ${API_REPLICAS:-3}
+      resources:
+        limits: { cpus: "1.0", memory: 1G }
+    environment:
+      FORESIGHT_ENVIRONMENT: production
+      FORESIGHT_DATABASE_URL: postgresql+psycopg://foresight:${POSTGRES_PASSWORD}@db:5432/foresight
+      FORESIGHT_RATE_LIMIT_STORAGE: redis://redis:6379
+      FORESIGHT_JWT_SECRET: ${FORESIGHT_JWT_SECRET:?set FORESIGHT_JWT_SECRET in .env}
+      FORESIGHT_ADMIN_PASSWORD: ${FORESIGHT_ADMIN_PASSWORD:?set FORESIGHT_ADMIN_PASSWORD in .env}
+      FORESIGHT_ALLOWED_HOSTS: ${FORESIGHT_ALLOWED_HOSTS:-["localhost","127.0.0.1"]}
+      FORESIGHT_CORS_ORIGINS: "[]" # the console is same-origin
+      FORESIGHT_SIGNUP: ${FORESIGHT_SIGNUP:-false} # true lets anyone create an account
+      FORESIGHT_LIMIT_SIGNUP: ${FORESIGHT_LIMIT_SIGNUP:-5/hour} # new accounts per address
+      # Safe only because the API publishes no port and the proxy overwrites X-Forwarded-For.
+      FORWARDED_ALLOW_IPS: "*"
+      FORESIGHT_LIMIT_DEFAULT: ${FORESIGHT_LIMIT_DEFAULT:-300/minute}
+      FORESIGHT_LIMIT_PREDICT: ${FORESIGHT_LIMIT_PREDICT:-120/minute}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [edge, data]
+
+  web:
+    <<: *hardened
+    build: { context: ., dockerfile: deploy/docker/web.Dockerfile }
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      EDGE_RATE: ${EDGE_RATE:-30r/s}
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [edge]
+
+networks:
+  edge:
+  data:
+    internal: true # the database and cache are unreachable from outside
+
+volumes:
+  db-data:
