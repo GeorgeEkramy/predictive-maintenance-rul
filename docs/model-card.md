@@ -11,14 +11,24 @@ inspection, or anything where a life depends on the answer.
 
 | | |
 |---|---|
-| Data | NASA C-MAPSS, 709 engines run to failure in four operating regimes and fault modes (FD001 to FD004) |
-| Model | A weighted mix of gradient-boosted trees and small neural networks over the last 30 flights |
+| Data | NASA C-MAPSS, 709 engines run to failure (FD001 to FD004: one or six operating conditions, one or two kinds of fault) |
+| Model | Gradient-boosted trees (weight 0.70), a convolutional (0.15) and a recurrent network (0.15) over the last 30 flights |
 | Target | Flights left, capped at 125: wear cannot be seen in a new engine |
 | Validation | Five folds split by engine, so no engine is in both parts |
 | Test | The 707 official test engines, at their last recorded flight |
-| Range | The interval that held the truth 8 times in 10 in validation |
+| Range | The interval that held the truth 8 times in 10 in validation; **73 in 100 on the test engines** |
 
-{{ENGINE_RESULTS}}
+Error in flights (RMSE), lower is better:
+
+| Test set | Engines | Within the last 125 flights | Against the true life |
+|---|---|---|---|
+| FD001 | 100 | 9.8 | 11.0 |
+| FD002 | 259 | 10.3 | 22.4 |
+| FD003 | 100 | 9.6 | 11.3 |
+| FD004 | 248 | 9.8 | 22.9 |
+
+The last column is larger because the model never says more than 125 flights. In validation the error was 8.8 flights
+for the mix, against 9.0 for the trees, 10.3 for the convolutional and 10.9 for the recurrent network alone.
 
 **Where it fails:** it is simulation data. Real engines have sensor faults, maintenance and operating patterns that
 C-MAPSS does not. An engine whose readings lie far outside the training data is marked unfamiliar.

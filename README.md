@@ -21,7 +21,7 @@ AWS, Azure and Google Cloud.
 
 | Check | Answers | You give it | Measured on unseen data |
 |---|---|---|---|
-| Jet engine | How many flights are left | Sensor readings per flight | {{ENGINE_SHORT}} |
+| Jet engine | How many flights are left | Sensor readings per flight | About 10 flights of error within the last 125 (NASA's 707 test engines) |
 | Machine fleet | Which component fails in the next day | Four CSV logs | Warned before 174 of 177 failures (simulated data) |
 | Machine tool | Will this setting wear or break the tool | Six numbers | Caught 77% of failures, 93% of alarms right (synthetic data) |
 | Hard disk | Will it fail within a month | A pasted SMART report | Flagged 84% of failing disks, 5% of healthy reports |
