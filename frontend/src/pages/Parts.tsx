@@ -1,12 +1,14 @@
 /** When to replace a kind of part, learnt from your own record of how long yours lasted. */
+import { CalendarPlus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { FileField } from "../components/FileField";
 import { SeriesChart } from "../components/SeriesChart";
 import { BandBadge, Verdict } from "../components/Verdict";
 import { Button, Card, ErrorNote, Field, PageHeader, Table } from "../components/ui";
 import { msg, t } from "../i18n";
-import { post } from "../lib/api";
-import { chance, decimal, percent, whole } from "../lib/format";
+import { post, saveFile } from "../lib/api";
+import { chance, dayOf, decimal, percent, whole } from "../lib/format";
+import { calendar, dueDate } from "../lib/schedule";
 import type { PartsResult } from "../lib/types";
 import { useCheck } from "../lib/useCheck";
 
@@ -25,10 +27,28 @@ export default function Parts() {
   const [values, setValues] = useState({ planned_cost: "", failure_cost: "", look_ahead: "", asset: "" });
   const check = useCheck((body: FormData) => post<PartsResult>("/parts/check", body));
   const result = check.data;
+  const [perWeek, setPerWeek] = useState("");
+  const replaceAt = result?.replace_at ?? null;
+  const rate = Number(perWeek);
+  const dates = result && replaceAt !== null && rate > 0 ? result.in_service.map((part) => dueDate(part.age, replaceAt, rate)) : null;
   const set = (name: keyof typeof values) => (event: { target: { value: string } }) => setValues({ ...values, [name]: event.target.value });
   const amount = (name: keyof typeof values, label: string) => (
     <Field label={label} type="number" inputMode="decimal" step="any" min={0.000001} required value={values[name]} onChange={set(name)} />
   );
+
+  function when(date: Date | null) {
+    if (!date) return t("Not within 100 years");
+    return date <= new Date() ? t("Replace now") : t("Replace by {date}", { date: dayOf(date) });
+  }
+
+  function download() {
+    const prefix = values.asset ? `${values.asset} ` : "";
+    const entries = result!.in_service.flatMap((part, row) => {
+      const date = dates![row];
+      return date ? [{ title: t("Replace {name}", { name: prefix + part.name }), date }] : [];
+    });
+    saveFile(new Blob([calendar(entries)], { type: "text/calendar;charset=utf-8" }), "replacements.ics");
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -105,6 +125,23 @@ export default function Parts() {
               marks={result.replace_at === null ? [] : [{ x: result.replace_at, label: t("Replace") }]}
             />
             {result.replace_at !== null && <p>{t("A part that has reached this age is marked to act on, however small its chance of failing just yet.")}</p>}
+            {replaceAt !== null && result.in_service.length > 0 && (
+              <Field
+                label={t("How much does one run in a week? (same unit as the ages)")}
+                hint={t("Fill this in to see a date for each part.")}
+                type="number"
+                inputMode="decimal"
+                step="any"
+                min={0.000001}
+                value={perWeek}
+                onChange={(event) => setPerWeek(event.target.value)}
+              />
+            )}
+            {dates && (
+              <Button onClick={download}>
+                <CalendarPlus aria-hidden className="size-4" /> {t("Add these dates to a calendar")}
+              </Button>
+            )}
             {result.in_service.length === 0 ? (
               <p>{t("No part in the record is still running.")}</p>
             ) : (
@@ -114,6 +151,7 @@ export default function Parts() {
                     <td className="space-y-1 wrap-break-word">
                       <bdi className="block">{part.name}</bdi>
                       <BandBadge band={part.band} />
+                      {dates && <span className="block text-xs">{when(dates[row] ?? null)}</span>}
                     </td>
                     <td className="font-mono">{age(part.age)}</td>
                     <td className="font-mono">{chance(part.chance)}</td>
