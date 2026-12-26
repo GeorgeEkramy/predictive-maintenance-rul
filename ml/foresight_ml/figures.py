@@ -188,6 +188,30 @@ def engines(folder: Path) -> None:
     save(figure, folder, "engines")
 
 
+def engine_models(folder: Path) -> None:
+    """Why the engine answer is a blend: each model alone against the three together."""
+    found = metrics("engines")
+    names = {
+        "trees": "trees",
+        "cnn": "convolution net",
+        "gru": "recurrent net",
+        "mixture": "blend of the three",
+    }
+    test = found["test"]
+    mean = [float(np.mean([part["rmse_clipped"] for part in test[n].values()])) for n in names]
+    figure, axes = plt.subplots(figsize=(8, 4), layout="constrained")
+    cross = [found["cv_rmse"][n] for n in names]
+    bars(
+        axes,
+        list(names.values()),
+        {"cross-validation": cross, "NASA's test engines": mean},
+        "Jet engines: error in flights, lower is better",
+        top=max(cross + mean),
+        form="{:.1f}",
+    )
+    save(figure, folder, "engine-models")
+
+
 def planner(folder: Path) -> None:
     """The example record a visitor tries: how many parts survive, and what each replacement age costs."""
     from foresight_ml.lifetimes import weibull
@@ -319,6 +343,7 @@ def main() -> None:
         draw(args.out)
     if (ROOT / "artifacts" / "engines" / "meta.json").exists():
         engines(args.out)
+        engine_models(args.out)
     for data, draw in (
         (args.cmapss, engine_data),
         (args.fleet, fleet_data),

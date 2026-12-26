@@ -1,25 +1,76 @@
+<div align="center">
+
 # Foresight: predictive maintenance
 
-Find out what is about to break, while there is still time to plan the repair.
+**Find out what is about to break, while there is still time to plan the repair.**
 
-**[Try it live](https://foresight-maintenance.vercel.app)**: press *Try the demo*. No account needed, and every check has an example file. Free hosting, so the first page can take a few seconds to wake.
+### [▶ Try it live](https://foresight-maintenance.vercel.app)
+
+Press *Try the demo*. No account needed, and every check has an example file.<br>
+Free hosting, so the first page can take a few seconds to wake.
 
 [![CI](https://github.com/GeorgeEkramy/predictive-maintenance-rul/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/predictive-maintenance-rul/actions/workflows/ci.yml)
 [![Security](https://github.com/GeorgeEkramy/predictive-maintenance-rul/actions/workflows/security.yml/badge.svg)](https://github.com/GeorgeEkramy/predictive-maintenance-rul/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/GeorgeEkramy/predictive-maintenance-rul)](https://github.com/GeorgeEkramy/predictive-maintenance-rul/releases)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-3776ab)
 ![React 19](https://img.shields.io/badge/react-19-149eca)
+![FastAPI](https://img.shields.io/badge/api-FastAPI-009688)
+![10 languages](https://img.shields.io/badge/languages-10-8a63d2)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2da44e)](LICENSE)
 
-Six machine learning checks, a vibration-zone check and a replacement planner behind one to-do list: upload a log,
-paste a disk report or type a machine's settings, and get back what is in trouble, how sure it is and what to do
-next. It covers the whole path: data, model selection, a hardened API, a React app in ten languages, containers, load and security testing, and Terraform for
-AWS, Azure and Google Cloud.
+![A tour of Foresight: demo sign-in, a vibration warning, fleet logs, the replacement planner, the to-do list, machine history and Arabic](docs/demo.gif)
 
-![The to-do list: what needs doing, most urgent first](docs/screenshots/todo.png)
+</div>
+
+Upload a log, paste a disk report or type a machine's settings, and get back what is in trouble, how sure the answer
+is, and what to do next. Everything that needs doing lands on one to-do list.
+
+It is built as a whole product, not only a model: six machine learning checks, a vibration-zone check, a replacement
+planner that needs no sensors, a hardened API, a React app in ten languages, containers, load and security testing,
+and Terraform for AWS, Azure and Google Cloud.
+
+## Contents
+
+[Who it is for](#who-it-is-for) · [How it works](#how-it-works) · [The six checks](#the-six-checks) ·
+[Without sensors](#without-sensors) · [How good is it](#how-good-is-it) · [The data](#the-data) · [The app](#the-app) ·
+[Architecture](#architecture) · [Run it](#run-it) · [API](#api) · [Security](#security) ·
+[Performance](#performance) · [Deploy](#deploy-to-the-cloud) · [Limitations](#limitations)
+
+## Who it is for
+
+| You are | Your problem | What you do here |
+|---|---|---|
+| A technician in a small workshop, with no sensors | Bearings and belts fail at the worst time | Upload how long past ones lasted: get a replacement age and dates |
+| Someone with a handheld vibration meter | Is this number bad? | Type it: get zone A to D, and a warning if it has been climbing |
+| A maintenance team with machine logs | Which machine first? | Upload the logs: machines ranked by risk of failing in the next day |
+| Anyone running servers or a NAS | Is this disk dying? | Paste its SMART report |
+| An engineer with sensor history and no failure examples | Did something change? | Upload a CSV: it learns what is normal from the start of the file |
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph input["What you have"]
+        logs["CSV logs"]
+        report["a SMART report"]
+        recording["a vibration recording"]
+        typed["a few typed numbers"]
+        past["a record of past parts"]
+    end
+    subgraph checks["Checks"]
+        models["trained models<br/>and detectors"]
+        rules["vibration zones<br/>replacement planner"]
+    end
+    input --> checks
+    checks --> todo["One to-do list<br/>most urgent first"]
+    todo --> history["Machine history<br/>and trends"]
+    todo --> files["CSV and calendar<br/>files"]
+    history --> label["QR label<br/>on the machine"]
+```
 
 ## The six checks
 
-| Check | Answers | You give it | Measured on unseen data |
+| Check | Answers | You give it | Measured on data it did not learn from |
 |---|---|---|---|
 | Jet engine | How many flights are left | Sensor readings per flight | About 10 flights of error within the last 125 (NASA's 707 test engines) |
 | Machine fleet | Which component fails in the next day | Four CSV logs | Warned before 174 of 177 failures (simulated data) |
@@ -30,7 +81,9 @@ AWS, Azure and Google Cloud.
 
 Each number, how it was measured and where the model must not be trusted: [model card](docs/model-card.md).
 
-## Replace parts before they fail, without sensors
+## Without sensors
+
+### Replace parts before they fail
 
 Most small workshops have no sensors, but they know how long their last bearings, belts or seals lasted. Upload that
 record (age, and whether the part failed), say what a planned replacement and a failure cost, and the planner returns:
@@ -48,7 +101,7 @@ wear pattern within 12% and the life within 5%.
 With the weekly use of a part filled in, each one also gets a date to replace it by, and all the dates download as
 a calendar file (`.ics`).
 
-## Is it shaking too much?
+### Is it shaking too much?
 
 Type the RMS velocity from a handheld vibration meter, the machine's size and how it is mounted, and get zone A to D
 with what to do. It is the table published for ISO 20816-3 (ISO 10816-1 for machines up to 15 kW), not a model:
@@ -69,31 +122,97 @@ boundary above the median of its last ten is flagged even in a good zone.
 
 ![A machine's history: its vibration climbing while still in zone B](docs/screenshots/machine.png)
 
-## Results and data
+## How good is it
 
-Every figure is drawn from the real data and the saved results by [`figures.py`](ml/foresight_ml/figures.py).
+The rule: a test case is never seen in training, choices are made on validation data, and the test data measures the
+result.
 
-### Jet engines
+```mermaid
+flowchart LR
+    raw[("Public data sets<br/>checksums recorded")] --> split["Split by engine, month<br/>or damage size"]
+    split --> train["Train"]
+    train --> valid["Validate<br/>choose model and<br/>alarm levels"]
+    valid --> model[("Model file<br/>sealed with SHA-256")]
+    model --> test["Test"]
+    test --> numbers[("Results saved<br/>beside the model")]
+    numbers --> figures["Figures on this page"]
+    model --> api["API"]
+```
+
+The figures below are drawn from the real data and those saved results by
+[`figures.py`](ml/foresight_ml/figures.py).
+
+### Jet engines: flights left
+
+Gradient-boosted trees, a convolutional and a recurrent network are blended. Together they beat each one alone, both
+in cross-validation and on NASA's test engines:
+
+![Error of each model alone and of the blend](docs/figures/engine-models.png)
+
+| Test set | Engines | Error within the last 125 flights (RMSE) | Against the true life |
+|---|---|---|---|
+| FD001 (one condition, one fault) | 100 | 9.8 | 11.0 |
+| FD002 (six conditions, one fault) | 259 | 10.3 | 22.4 |
+| FD003 (one condition, two faults) | 100 | 9.6 | 11.3 |
+| FD004 (six conditions, two faults) | 248 | 9.8 | 22.9 |
+
+The model never says more than 125 flights, because wear cannot be seen in a new engine; that is why the last column
+is larger. The range shown with each answer held the truth 73 times in 100 on the test engines, not the 80 it aimed for.
 
 ![How three sensors drift as an engine wears out](docs/figures/engine-wear.png)
+
+<details>
+<summary>More engine figures</summary>
 
 ![Error on NASA's test engines](docs/figures/engines.png)
 
 ![How the engine sensors move together](docs/figures/engine-correlation.png)
 
-### Hard disks
+</details>
+
+### Hard disks: failure within 30 days
+
+Tested on a quarter that came after everything it learnt from: 188,067 daily reports, 1,173 disks that failed.
+
+| Level | Failing reports caught | Healthy reports flagged | Failed disks flagged in their last month |
+|---|---|---|---|
+| watch | 73.2% | 5.2% | 83.9% |
+| high | 47.9% | 0.93% | 62.8% |
+| rule of thumb (any bad sector or read error) | 72.6% | 8.6% | not measured |
+
+At the rule's own false alarm rate the model catches 81.2% of failing reports, against the rule's 72.6%.
 
 ![What the model catches compared with a rule of thumb, and whether its percentages are true](docs/figures/disks.png)
 
-### Bearings
+### Bearings: is it damaged
 
 A damaged bearing knocks. The knocks are hard to see in the raw vibration and easy to see in how often they repeat.
 
 ![Healthy and damaged vibration and their envelope spectra](docs/figures/vibration.png)
 
+Each test uses a damage size the model never saw. Telling damaged from healthy holds up; naming the damaged part is
+right only about two times in three, so treat that as a hint.
+
 ![Accuracy on a damage size never seen in training](docs/figures/bearings.png)
 
 ### Machine fleet and machine tool
+
+| Fleet component | Precision | Recall | Failures warned |
+|---|---|---|---|
+| 1 | 97.6% | 99.0% | 37 of 38 |
+| 2 | 100% | 98.6% | 69 of 71 |
+| 3 | 92.2% | 100% | 28 of 28 |
+| 4 | 99.1% | 99.4% | 40 of 40 |
+
+| Tool failure | Cases | Caught | Alarms that were right |
+|---|---|---|---|
+| any | 339 | 77% | 93% |
+| heat | 115 | 99% | 100% |
+| power | 95 | 84% | 88% |
+| overstrain | 98 | 94% | 97% |
+
+The fleet data is simulated and plants a clear signal before each failure: do not expect these numbers from a real
+factory.
 
 ![Failures warned and alarms that were right](docs/figures/fleet-and-tools.png)
 
@@ -106,19 +225,38 @@ A damaged bearing knocks. The knocks are hard to see in the raw vibration and ea
 
 </details>
 
-### Any machine log
+### Any machine log: where did it change
+
+It learns what normal looks like from the healthy start of your own file, so it needs no failure examples. It is
+measured on six real failures of a metro train's air compressor.
 
 ![A compressor air leak as the detector saw it](docs/figures/log-example.png)
 
 ![When the alarm came on, for each of six failures](docs/figures/anomalies.png)
 
+For four failures the alarm was already on when they began; the other two came 20 minutes and 30 hours late.
+
+## The data
+
+| Check | Data set | Kind | Size used | Terms |
+|---|---|---|---|---|
+| Jet engine | [NASA C-MAPSS](https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/) | NASA's simulation | 709 engines to train, 707 to test | cite the authors |
+| Machine fleet | [Microsoft Azure predictive maintenance](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) | **simulated** | 100 machines, one year, hourly | see source |
+| Machine tool | [AI4I 2020](https://doi.org/10.24432/C5HS5C) | **synthetic** | 10,000 readings | CC BY 4.0 |
+| Hard disk | [Backblaze Drive Stats](https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data) | real | four quarters, Q4 2025 to Q3 2026 | free with attribution, not for sale |
+| Bearing | [Case Western Reserve University](https://engineering.case.edu/bearingdatacenter) | real test rig | 40 recordings, 2,291 windows | see source |
+| Any machine log | [MetroPT-3](https://doi.org/10.24432/C5VW3R), [MetroPT2](https://doi.org/10.5281/zenodo.7766691) | real | 6 failures, test only | CC BY 4.0 |
+
+No data is committed. Where to get each file, and its SHA-256, are in [`data/README.md`](data/README.md).
+
 ## The app
 
 | | |
 |---|---|
-| ![Machine fleet page](docs/screenshots/fleet.png) | ![Hard disk page](docs/screenshots/disk.png) |
-| ![Bearing page](docs/screenshots/bearing.png) | ![Machine log page in Arabic](docs/screenshots/log-arabic.png) |
+| ![The to-do list](docs/screenshots/todo.png) | ![Machine fleet page](docs/screenshots/fleet.png) |
+| ![Hard disk page](docs/screenshots/disk.png) | ![Bearing page](docs/screenshots/bearing.png) |
 | ![Jet engine page](docs/screenshots/engine.png) | ![Replacement planner page](docs/screenshots/parts.png) |
+| ![Machine log page in Arabic](docs/screenshots/log-arabic.png) | |
 
 - **To-do list:** everything found, most urgent first; mark done with a note, reopen, delete, export to CSV.
 - **Machine history:** a machine's name opens everything checked under it, with its vibration over time.
@@ -141,15 +279,42 @@ No check depends on the country you are in, so there is no country setting.
 ```mermaid
 flowchart LR
     user([Browser or script]) --> proxy["nginx<br/>limits, load balancing, static app"]
-    proxy --> api["FastAPI replicas"]
-    api --> db[("PostgreSQL")]
+    proxy --> api["FastAPI replicas<br/>keep no state"]
+    api --> db[("PostgreSQL<br/>accounts, to-do list")]
     api --> redis[("Redis<br/>shared rate limits")]
-    api --> models[("Sealed model files")]
+    api --> models[("Sealed model files<br/>LightGBM, ONNX")]
 ```
 
-Layers, a request step by step and the decisions behind them: [architecture](docs/architecture.md).
+One check, from the button to the answer:
 
-## Quick start
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant P as nginx
+    participant A as API
+    participant M as Model
+    participant D as PostgreSQL
+    B->>P: POST /api/v1/bearings/check (recording)
+    P->>P: per-address and size limits
+    P->>A: least busy replica
+    A->>A: host, size, sign-in, per-user limit
+    A->>A: read the file, refuse what cannot be judged
+    A->>M: features, prediction
+    A->>D: keep what needs doing, never the file
+    A-->>B: result and what to do next
+```
+
+The code is layered (routes, services, domain interfaces, infrastructure), with one package per check: a new check is
+a new package, a route and a page. Layers and the decisions behind them: [architecture](docs/architecture.md).
+
+| Part | Built with |
+|---|---|
+| Models | LightGBM, PyTorch and scikit-learn (training only), ONNX Runtime, SciPy |
+| API | FastAPI, Pydantic, SQLAlchemy, PostgreSQL or SQLite, Redis |
+| Web | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query |
+| Delivery | Docker, nginx, GitHub Actions, Terraform (AWS, Azure, Google Cloud); Vercel and Neon for the demo |
+
+## Run it
 
 With Docker:
 
@@ -168,7 +333,8 @@ FORESIGHT_STATIC_DIR=frontend/dist FORESIGHT_ADMIN_PASSWORD=choose-a-long-one \
   uvicorn --factory app.main:create_app --app-dir backend    # http://localhost:8000
 ```
 
-### Train the models yourself
+<details>
+<summary>Train the models yourself</summary>
 
 Put the data sets where [`data/README.md`](data/README.md) says, then:
 
@@ -185,6 +351,8 @@ python -m foresight_ml.disks.train --train data/bb_Q4_2025.parquet data/bb_Q1_20
 ```
 
 The executed [notebooks](notebooks) walk through the data and the results.
+
+</details>
 
 ## API
 
@@ -211,7 +379,8 @@ curl -X POST http://localhost:8080/api/v1/tools/check \
   -d '{"grade": "L", "air_c": 25, "process_c": 35, "speed_rpm": 1500, "torque_nm": 55, "wear_min": 200}'
 ```
 
-## Configuration
+<details>
+<summary>Configuration</summary>
 
 Settings are environment variables starting with `FORESIGHT_` (or a `.env` file).
 
@@ -226,15 +395,31 @@ Settings are environment variables starting with `FORESIGHT_` (or a `.env` file)
 | `LIMIT_DEFAULT`, `LIMIT_LOGIN`, `LIMIT_PREDICT`, `LIMIT_SIGNUP` | 300/min, 10/min, 60/min, 5/hour | |
 | `MAX_BODY_BYTES` | 12,000,000 | |
 
+</details>
+
 ## Security
 
 Argon2id passwords, short-lived tokens with single-use refresh cookies, optional two-step sign-in, rate limits at
 the proxy and per user, strict headers, per-account isolation, spreadsheet-safe exports, sealed model files and an
-audit log. CI runs CodeQL, Bandit, dependency audits, secret scanning, Trivy image and Terraform scans, Checkov and
-an OWASP ZAP baseline.
+audit log. The [threat model](docs/security/threat-model.md) maps each threat (injection, cross-site scripting and
+request forgery, stolen tokens, hostile uploads and more) to its defence and how it is tested.
 
-[Threat model](docs/security/threat-model.md) · [Code review checklist](docs/security/code-review-checklist.md) ·
-[Reporting a problem](SECURITY.md)
+A pull request can be merged only when all of this passes:
+
+```mermaid
+flowchart LR
+    pr([Pull request]) --> quality["Lint, types,<br/>API and web tests"]
+    pr --> code["CodeQL, Bandit,<br/>dependency audit, secret scan"]
+    pr --> images["Container build and test,<br/>Trivy, OWASP ZAP"]
+    pr --> terraform["Terraform for 3 clouds,<br/>tests and Checkov"]
+    quality --> main([main])
+    code --> main
+    images --> main
+    terraform --> main
+    main --> release["Tagged release,<br/>container images"]
+```
+
+[Code review checklist](docs/security/code-review-checklist.md) · [Reporting a problem](SECURITY.md)
 
 ## Performance
 
@@ -292,7 +477,7 @@ Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md): an issue, a branch, a p
 - The bearing model learnt from one test rig; the disk model from data-centre disks.
 - Nothing here replaces an inspection by someone qualified, above all where lives depend on it.
 
-## Data and licence
+## Licence
 
-Code: [MIT](LICENSE). Each data set keeps its own terms; see [`data/README.md`](data/README.md). Disk data is from
-Backblaze Drive Stats.
+Code: [MIT](LICENSE). Each data set keeps its own terms; see [The data](#the-data). Disk data is from Backblaze Drive
+Stats.
