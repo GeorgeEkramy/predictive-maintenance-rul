@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "test", "production"] = "development"
     database_url: str = "sqlite:///./foresight.db"
-    rate_limit_storage: str = "memory://"  # redis://host:6379 to share limits across replicas
+    rate_limit_storage: str = "memory://"  # "database" or redis://host:6379 to share limits across instances
     artifacts_dir: str = "artifacts"
     static_dir: str = ""  # serve the built web app from here too (one-container hosting)
     demo: bool = False  # let visitors enter a shared analyst account without a password
