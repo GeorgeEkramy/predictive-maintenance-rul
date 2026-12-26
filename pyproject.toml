@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "predictive-maintenance"
-version = "0.1.0"
+version = "1.0.0"
 description = "Predictive maintenance: remaining useful life, failure and anomaly detection"
 readme = "README.md"
 license = "MIT"
