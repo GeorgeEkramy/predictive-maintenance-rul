@@ -188,6 +188,33 @@ def engines(folder: Path) -> None:
     save(figure, folder, "engines")
 
 
+def planner(folder: Path) -> None:
+    """The example record a visitor tries: how many parts survive, and what each replacement age costs."""
+    from foresight_ml.lifetimes import weibull
+
+    record = pd.read_csv(ROOT / "frontend" / "public" / "examples" / "parts.csv")
+    life = weibull.fit(record.age.to_numpy(float), (record.failed == "yes").to_numpy())
+    planned, failure = 200, 1500  # the costs the example page fills in
+    ages = np.linspace(1, life.age_when(0.99), 600)
+    alive = life.survival(ages)
+    used = np.cumsum(alive) * (ages[1] - ages[0]) + ages[0]
+    rate = (planned * alive + failure * (1 - alive)) / used
+    best = weibull.plan(life, planned, failure).replace_at
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9, 3.4))
+    left.plot(ages, alive * 100, color=BLUE)
+    left.set_title("Parts still working, %")
+    right.plot(ages, rate, color=BLUE)
+    right.axhline(failure / life.mean(), color=GREY, linestyle="--", label="waiting for the failure")
+    right.set_title("Cost per hour by replacement age")
+    right.set_ylim(0, failure / life.mean() * 2)
+    right.legend()
+    for axes in (left, right):
+        axes.axvline(best, color=RED, linestyle=":", linewidth=1.5)
+        axes.set_xlabel("age, hours")
+    right.annotate(f"cheapest: {best:,.0f} h", (best, rate.min()), (8, -14), textcoords="offset points")
+    save(figure, folder, "planner")
+
+
 def engine_data(data: Path, folder: Path) -> None:
     from .engines.data import SENSORS, Regimes, load
 
@@ -288,7 +315,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "figures")
     args = parser.parse_args()
     style()
-    for draw in (disks, bearings_measured, machines, anomalies):
+    for draw in (disks, bearings_measured, machines, anomalies, planner):
         draw(args.out)
     if (ROOT / "artifacts" / "engines" / "meta.json").exists():
         engines(args.out)
