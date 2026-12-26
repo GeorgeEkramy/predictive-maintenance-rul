@@ -1,0 +1,4 @@
+# cp backend.hcl.example backend.hcl && terraform init -backend-config=backend.hcl
+# The bucket must exist, have object versioning on and public access prevented.
+bucket = "your-terraform-state-bucket"
+prefix = "foresight/gcp"

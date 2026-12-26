@@ -1,0 +1,12 @@
+# cp terraform.tfvars.example terraform.tfvars
+certificate_arn = "arn:aws:acm:eu-central-1:123456789012:certificate/your-certificate-id"
+# domain        = "foresight.example.com"
+# alert_email   = "you@example.com"
+
+# A public showcase: visitors can try the demo or create their own account.
+# demo   = true
+# signup = true
+
+# Production: survive the loss of an availability zone.
+# environment       = "prod"
+# high_availability = true

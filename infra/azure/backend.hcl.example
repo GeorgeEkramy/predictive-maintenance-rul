@@ -1,0 +1,7 @@
+# cp backend.hcl.example backend.hcl && terraform init -backend-config=backend.hcl
+# The storage account must exist, with blob versioning on and public access off.
+resource_group_name  = "terraform-state"
+storage_account_name = "yourstateaccount"
+container_name       = "tfstate"
+key                  = "foresight/azure/terraform.tfstate"
+use_azuread_auth     = true

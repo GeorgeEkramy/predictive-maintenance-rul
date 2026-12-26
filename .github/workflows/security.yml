@@ -111,3 +111,21 @@ jobs:
           allow_issue_writing: false
           fail_action: true
           artifact_name: zap-report
+
+  iac:
+    name: Terraform scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: infra
+          version: v0.77.0 # older releases cannot see settings made with for_each
+          severity: LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: "1"
+      - name: Checkov policy scan
+        if: success() || failure() # report every finding, not only the first scanner's
+        run: |
+          pipx install checkov==3.4.17
+          checkov --directory infra --framework terraform --quiet --compact
