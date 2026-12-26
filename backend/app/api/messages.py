@@ -5,6 +5,7 @@ LABELS = {
     "asset": "Machine name",
     "grade": "Quality grade",
     "process_c": "Process temperature",
+    "report": "Disk report",
     "speed_rpm": "Rotation speed",
     "torque_nm": "Torque",
     "wear_min": "Tool wear",
