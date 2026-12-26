@@ -10,10 +10,23 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
+    "argon2-cffi>=25.1",
+    "cryptography>=46",
+    "fastapi>=0.135",
     "lightgbm>=4.6",
+    "limits[redis]>=5.0",
     "numpy>=2.3",
     "onnxruntime>=1.23",
     "pandas>=2.3",
+    "prometheus-client>=0.22",
+    "psycopg[binary]>=3.3",
+    "pydantic>=2.12",
+    "pydantic-settings>=2.10",
+    "pyjwt>=2.10",
+    "python-multipart>=0.0.20",
+    "segno>=1.6",
+    "sqlalchemy>=2.0.40",
+    "uvicorn[standard]>=0.40",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +40,7 @@ train = [
 ]
 dev = [
     "bandit>=1.9",
+    "httpx>=0.28",
     "pip-audit>=2.9",
     "pytest>=8.4",
     "pytest-cov>=7.0",
@@ -34,25 +48,27 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["ml"]
+where = ["ml", "backend"]
 exclude = ["tests*"]
 
 [tool.pytest.ini_options]
-testpaths = ["ml/tests"]
-pythonpath = ["ml"]
+testpaths = ["ml/tests", "backend/tests"]
+pythonpath = ["ml", "backend"]
 addopts = "-q"
 filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.ruff]
 line-length = 110
-src = ["ml"]
+src = ["ml", "backend"]
 extend-exclude = ["notebooks"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["foresight_ml"]
+known-first-party = ["app", "foresight_ml"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF"]
+ignore = ["RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
-"**/tests/**" = ["S101"]
+"**/tests/**" = ["S101", "S105", "S106", "S311"]
+"backend/app/api/routes/*.py" = ["B008"]
