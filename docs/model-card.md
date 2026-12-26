@@ -1,6 +1,6 @@
 # Model card
 
-Six checks, six models. All numbers were measured on data the model did not learn from, and are stored next to the
+Six checks, six models (the planner and the vibration check, at the end, learn nothing in advance). All numbers were measured on data the model did not learn from, and are stored next to the
 model files in [`artifacts/`](../artifacts). The training settings are in [`ml/configs/`](../ml/configs), and each
 data set is described, with checksums, in [`data/README.md`](../data/README.md).
 
@@ -126,3 +126,23 @@ failures it was in alarm 0 to 6.7% of the time (mean 2.8%).
 
 **Where it fails:** it says that something changed, not what is broken. A change of load, season or operator can set
 it off, and a fault that was already present in the "healthy" rows is learnt as normal.
+
+## Replacement planner: when should a part be replaced?
+
+| | |
+|---|---|
+| Data | None to train on: your own record of how long each part ran and whether it failed |
+| Model | Weibull fit that counts parts still running, then the age-replacement policy |
+| Test | Made-up records of 400 parts with a known answer: wear pattern within 12%, life within 5% |
+
+No schedule is suggested unless 8 refits in 10 on resampled records agree that the parts wear out.
+
+**Where it fails:** it assumes all parts are alike and used the same way. With few failures the answer can move a lot.
+
+## Vibration level: a table, not a model
+
+The reading is looked up in the zone limits published for ISO 20816-3 (ISO 10816-1 up to 15 kW). The figures come from
+secondary sources, not a licensed copy of the standards. A climb is flagged when a reading is more than a quarter of
+the B/C boundary above the median of the machine's last ten, a rule of thumb.
+
+**Where it fails:** not for pumps or reciprocating machines, and one overall number cannot say what is wrong.
