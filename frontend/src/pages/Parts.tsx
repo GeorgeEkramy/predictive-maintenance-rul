@@ -16,6 +16,9 @@ const WHY_NONE = {
   wearout: msg("These parts do wear out, but at these costs replacing them early would not save money: replace them when they fail."),
 };
 
+/** An age in the user's own unit: tenths only where they matter. */
+const age = (value: number) => decimal(value, value < 100 ? 1 : 0);
+
 export default function Parts() {
   const [file, setFile] = useState<File | null>(null);
   const [missing, setMissing] = useState(false);
@@ -40,7 +43,7 @@ export default function Parts() {
   return (
     <>
       <PageHeader title={t("Replacement planner")} subtitle={t("When should a part be replaced? Learnt from your own record of how long yours lasted. No sensors needed.")} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Card>
           <form onSubmit={submit} className="space-y-3">
             <FileField
@@ -71,7 +74,7 @@ export default function Parts() {
             id={check.submittedAt}
             band={result.in_service[0]?.band ?? "ok"}
             label={result.replace_at === null ? t("Replacement schedule") : t("Replace each part when it reaches")}
-            value={result.replace_at === null ? t("None suggested") : decimal(result.replace_at, 1)}
+            value={result.replace_at === null ? t("None suggested") : age(result.replace_at)}
           >
             <p>
               {result.saving === null
@@ -82,9 +85,9 @@ export default function Parts() {
               {[
                 [t("Failures recorded"), whole(result.failures)],
                 [t("Parts still running"), whole(result.running)],
-                [t("Half have failed by"), decimal(result.typical_life, 1)],
-                [t("One in ten has failed by"), decimal(result.early_life, 1)],
-                [t("That age is likely between"), `${decimal(result.early_life_low, 1)} – ${decimal(result.early_life_high, 1)}`],
+                [t("Half have failed by"), age(result.typical_life)],
+                [t("One in ten has failed by"), age(result.early_life)],
+                [t("That age is likely between"), `${age(result.early_life_low)} – ${age(result.early_life_high)}`],
               ].map(([name, value]) => (
                 <tr key={name}>
                   <td>{name}</td>
@@ -101,20 +104,19 @@ export default function Parts() {
               summary={t("Share of parts still working, in percent, by age.")}
               marks={result.replace_at === null ? [] : [{ x: result.replace_at, label: t("Replace") }]}
             />
+            {result.replace_at !== null && <p>{t("A part that has reached this age is marked to act on, however small its chance of failing just yet.")}</p>}
             {result.in_service.length === 0 ? (
               <p>{t("No part in the record is still running.")}</p>
             ) : (
-              <Table caption={t("Parts still running, most at risk first")} head={[t("Part"), t("Age"), t("Chance of failing before the next look"), t("Status")]}>
+              <Table className="[&_th]:whitespace-normal" caption={t("Parts still running, most at risk first")} head={[t("Part"), t("Age"), t("Chance of failing before the next look")]}>
                 {result.in_service.map((part, row) => (
                   <tr key={row}>
-                    <td className="wrap-anywhere">
-                      <bdi>{part.name}</bdi>
-                    </td>
-                    <td className="font-mono">{decimal(part.age, 1)}</td>
-                    <td className="font-mono">{chance(part.chance)}</td>
-                    <td>
+                    <td className="space-y-1 wrap-break-word">
+                      <bdi className="block">{part.name}</bdi>
                       <BandBadge band={part.band} />
                     </td>
+                    <td className="font-mono">{age(part.age)}</td>
+                    <td className="font-mono">{chance(part.chance)}</td>
                   </tr>
                 ))}
               </Table>
