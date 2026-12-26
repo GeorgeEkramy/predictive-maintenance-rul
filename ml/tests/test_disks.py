@@ -1,6 +1,7 @@
 """Reading disk reports, and the hard disk model on made-up drives."""
 
 import json
+import time
 
 import numpy as np
 import pandas as pd
@@ -72,6 +73,50 @@ def test_smartctl_json_is_read():
     )
 
     assert report.parse(text).attributes == {197: 2.0}
+
+
+def test_the_brief_layout_is_read():
+    text = (
+        "  5 Reallocated_Sector_Ct   PO--CK   100   100   010    -    16\n197 Pending POSR-K 100 100 000 - 3"
+    )
+
+    assert report.parse(text).attributes == {5: 16.0, 197: 3.0}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "User Capacity: " + " " * 90_000,
+        "Model:" + " " * 90_000 + "a",
+        "Model:a" + " " * 90_000,
+        "9" * 90_000,
+        "5 a " + "9 " * 45_000,
+        "\n" * 90_000,
+        "User Capacity: " + "9" * 90_000 + " bytes",
+    ],
+)
+def test_a_crafted_paste_is_answered_at_once(line):
+    started = time.perf_counter()
+
+    read = report.parse(line + "\n" + SMARTCTL)
+
+    assert time.perf_counter() - started < 1 and read.attributes[5] == 16
+
+
+def test_numbers_that_cannot_be_true_are_left_out():
+    text = json.dumps(
+        {
+            "user_capacity": {"bytes": 10**30},
+            "ata_smart_attributes": {
+                "table": [{"id": 5, "raw": {"value": float("inf")}}, {"id": 197, "raw": {"value": 2}}]
+            },
+        }
+    )
+
+    read = report.parse(text)
+
+    assert read.attributes == {197: 2.0} and read.capacity_tb is None
+    assert report.parse(CRYSTAL.replace("1000.2 GB (", "1.2.3 GB (")).capacity_tb is None
 
 
 def test_a_solid_state_disk_is_recognised():
