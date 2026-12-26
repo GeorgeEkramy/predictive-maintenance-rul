@@ -1,0 +1,99 @@
+@import "@fontsource/fira-sans/latin-400.css";
+@import "@fontsource/fira-sans/latin-500.css";
+@import "@fontsource/fira-sans/latin-600.css";
+@import "@fontsource/fira-code/latin-500.css";
+@import "@fontsource/fira-code/latin-600.css";
+@import "tailwindcss";
+
+/* Text colours keep at least 7:1 on every background (WCAG 2.2 AAA, 1.4.6). */
+:root {
+  color-scheme: light;
+  --canvas: #f5f7fa;
+  --surface: #ffffff;
+  --raised: #eef1f6;
+  --line: #dfe3ea;
+  --ink: #161b26;
+  --ink-soft: #414a5a;
+  --brand: #1a3a9e;
+  --brand-ink: #ffffff;
+  --danger: #921a21;
+  --ok: #0e5629;
+  --warn: #6f3c07;
+  --series-line: #257de0;
+  --series-mark: #d93a3f;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0c1017;
+  --surface: #141a24;
+  --raised: #1d2533;
+  --line: #2a3445;
+  --ink: #e8ebf1;
+  --ink-soft: #b4bdce;
+  --brand: #98c0fd;
+  --brand-ink: #0b1220;
+  --danger: #ffa0a0;
+  --ok: #5fd68f;
+  --warn: #f4bd50;
+  --series-line: #4a9bef;
+  --series-mark: #f07273;
+}
+
+@theme inline {
+  --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, monospace;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.6;
+}
+
+@layer base {
+  html {
+    scroll-padding-bottom: 10rem; /* keeps the focused control above the pop-up message */
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  summary {
+    padding-block: 0.75rem; /* a 44px target that keeps the disclosure marker */
+  }
+  p,
+  .list-disc > li,
+  .list-decimal > li {
+    max-width: 75ch;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,58 @@
+/** What each check learnt from, how well it did when measured, and what it cannot do. */
+import { Card, PageHeader } from "../components/ui";
+import { msg, t } from "../i18n";
+
+const CHECKS = [
+  {
+    name: msg("Machine fleet"),
+    learnt: msg("A simulated fleet of 100 machines over one year (Microsoft Azure predictive maintenance data)."),
+    measured: msg("On the months it had not seen, it warned before 174 of 177 component failures, a day or less ahead."),
+    limit: msg("The data is simulated, and far tidier than a real factory. Expect weaker results on real machines."),
+  },
+  {
+    name: msg("Machine tool"),
+    learnt: msg("10,000 readings of a milling process (AI4I 2020)."),
+    measured: msg("It caught 77 of 100 failures, and 93 of 100 alarms were real."),
+    limit: msg("The data is synthetic. Sudden random failures cannot be foreseen from these readings."),
+  },
+  {
+    name: msg("Bearing"),
+    learnt: msg("Vibration recordings of healthy and damaged bearings from the Case Western Reserve University test rig."),
+    measured: msg("On a damage size it had never seen, it told damaged from healthy at least 99 times in 100, and named the part about 2 times in 3."),
+    limit: msg("One test rig, with damage made on purpose. Real wear looks less clean."),
+  },
+  {
+    name: msg("Any machine log"),
+    learnt: msg("Nothing in advance: it learns from the healthy part of your own file."),
+    measured: msg("On a metro train's air compressor it flagged all 6 recorded failures, 5 of them by the time they began."),
+    limit: msg("It says that something changed, not what is broken. A change of load or season can set it off."),
+  },
+];
+
+export default function About() {
+  return (
+    <>
+      <PageHeader title={t("How good is it")} subtitle={t("Measured results and limits. No check replaces an inspection by someone qualified.")} />
+      <div className="grid gap-4 md:grid-cols-2">
+        {CHECKS.map((check) => (
+          <Card key={check.name} title={t(check.name)}>
+            <dl className="space-y-2 text-sm">
+              <div>
+                <dt className="font-semibold">{t("Learnt from")}</dt>
+                <dd>{t(check.learnt)}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold">{t("Measured")}</dt>
+                <dd>{t(check.measured)}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold">{t("Limits")}</dt>
+                <dd>{t(check.limit)}</dd>
+              </div>
+            </dl>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}
