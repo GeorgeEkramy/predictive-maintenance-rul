@@ -1,0 +1,18 @@
+smartctl 7.4 2023-08-01 r5530 [x86_64-linux-6.8.0] (local build)
+=== START OF INFORMATION SECTION ===
+Device Model:     ST4000DM004-2CV104
+User Capacity:    4,000,787,030,016 bytes [4.00 TB]
+Rotation Rate:    5425 rpm
+
+ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_FAILED RAW_VALUE
+  4 Start_Stop_Count        0x0032   100   100   020    Old_age   Always       -       1302
+  5 Reallocated_Sector_Ct   0x0033   098   098   010    Pre-fail  Always       -       328
+  9 Power_On_Hours          0x0032   070   070   000    Old_age   Always       -       26514
+ 12 Power_Cycle_Count       0x0032   100   100   020    Old_age   Always       -       842
+187 Reported_Uncorrect      0x0032   088   088   000    Old_age   Always       -       12
+188 Command_Timeout         0x0032   100   099   000    Old_age   Always       -       0 0 3
+193 Load_Cycle_Count        0x0032   052   052   000    Old_age   Always       -       96110
+194 Temperature_Celsius     0x0022   036   052   000    Old_age   Always       -       36 (0 17 0 0 0)
+197 Current_Pending_Sector  0x0012   100   100   000    Old_age   Always       -       24
+198 Offline_Uncorrectable   0x0010   100   100   000    Old_age   Offline      -       24
+199 UDMA_CRC_Error_Count    0x003e   200   200   000    Old_age   Always       -       0
