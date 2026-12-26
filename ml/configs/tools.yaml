@@ -1,0 +1,13 @@
+# Failure of a milling machine tool from one set of readings.
+folds: 5
+rounds: 800
+levels:          # probabilities at which a setting is worth watching, or should not be run
+  watch: 0.1
+  high: 0.5
+trees:
+  objective: binary
+  learning_rate: 0.02
+  num_leaves: 31
+  min_data_in_leaf: 10
+  feature_fraction: 0.9
+  verbose: -1
