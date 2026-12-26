@@ -219,7 +219,7 @@
  "On a damage size it had never seen, it told damaged from healthy at least 99 times in 100, and named the part about 2 times in 3. A second, physics-only rule flagged 35 of 36 damaged recordings and none of the healthy ones.": "مع حجم تلف لم يره من قبل، ميّز المتضرر من السليم 99 مرة على الأقل من كل 100، وسمّى الجزء نحو مرتين من كل 3. وقاعدة ثانية تعتمد على الفيزياء فقط أشارت إلى 35 من 36 تسجيلاً متضرراً ولم تشر إلى أي تسجيل سليم.",
  "One test rig, with damage made on purpose. Real wear looks less clean.": "منصة اختبار واحدة وتلف مصنوع عمداً. التآكل الحقيقي أقل وضوحاً.",
  "Nothing in advance: it learns from the healthy part of your own file.": "لا شيء مسبقاً: يتعلم من الجزء السليم في ملفك.",
- "On a metro train's air compressor it flagged all 6 recorded failures, 5 of them by the time they began.": "على ضاغط هواء قطار مترو، أشار إلى الأعطال الستة المسجلة كلها، 5 منها بحلول وقت بدئها.",
+ "On a metro train's air compressor it flagged all 6 recorded failures. For 4, the alarm was already on when they began, having started 7 minutes to 2 hours earlier. The other 2 it noticed late, by 20 minutes and by 30 hours.": "في ضاغط هواء بقطار مترو، رصد كل الأعطال الستة المسجلة. في 4 منها كان الإنذار يعمل بالفعل عند بدايتها، وقد بدأ قبلها بمدة تتراوح بين 7 دقائق وساعتين. أما العطلان الآخران فلاحظهما متأخرًا، بعد 20 دقيقة وبعد 30 ساعة.",
  "It says that something changed, not what is broken. A change of load or season can set it off.": "يقول إن شيئاً تغيّر، لا ما الذي تعطّل. قد يطلقه تغيّر الحمل أو الموسم.",
  "Measured results and limits. No check replaces an inspection by someone qualified.": "النتائج المقاسة والحدود. لا يغني أي فحص عن معاينة شخص مؤهل.",
  "Learnt from": "تعلّم من",
