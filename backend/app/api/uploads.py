@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+import numpy as np
 import pandas as pd
 from fastapi import UploadFile
 
@@ -48,3 +49,34 @@ def read_table(
                 file=name,
             )
     return frame
+
+
+def read_signal(upload: UploadFile, max_samples: int) -> np.ndarray:
+    """A recording as text: one value per line, or columns separated by commas, semicolons or spaces.
+
+    With several columns, a first column that only rises is taken to be the time and the second is used.
+    """
+    name = (upload.filename or "file")[:80]
+    try:
+        first = upload.file.readline(10_000).decode("utf-8-sig")
+        upload.file.seek(0)
+        separator = next((c for c in ",;" if c in first), r"\s+")
+        frame = pd.read_csv(
+            upload.file, header=None, sep=separator, nrows=max_samples + 2, encoding="utf-8-sig"
+        )
+    except (ValueError, UnicodeDecodeError, OverflowError) as error:
+        raise InvalidInputError("{file} could not be read as a list of numbers.", file=name) from error
+    values = frame.apply(pd.to_numeric, errors="coerce")
+    values = values[values.notna().any(axis=1)]  # drops heading lines
+    if len(values) > max_samples:
+        raise InvalidInputError(
+            "{file} has too many rows. The most is {limit}.", file=name, limit=max_samples
+        )
+    column = 0
+    if values.shape[1] > 1 and values.iloc[:, 0].is_monotonic_increasing and values.iloc[:, 0].is_unique:
+        column = 1
+    signal = values.iloc[:, column].to_numpy("float64") if len(values) else np.empty(0)
+    signal = signal[np.isfinite(signal)]
+    if len(signal) < 0.99 * len(values) or not len(signal):
+        raise InvalidInputError("{file} could not be read as a list of numbers.", file=name)
+    return signal

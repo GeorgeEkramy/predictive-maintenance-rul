@@ -2,11 +2,12 @@
 
 from pathlib import Path
 
+from foresight_ml.bearings.predict import BearingModel
 from foresight_ml.disks.predict import DiskModel
 from foresight_ml.fleet.predict import FleetModel
 from foresight_ml.tools.predict import ToolModel
 
-LOADERS = {"disks": DiskModel, "fleet": FleetModel, "tools": ToolModel}
+LOADERS = {"bearings": BearingModel, "disks": DiskModel, "fleet": FleetModel, "tools": ToolModel}
 
 
 def load_all(folder: Path) -> dict[str, object]:
