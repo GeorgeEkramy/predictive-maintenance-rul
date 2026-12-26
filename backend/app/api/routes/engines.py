@@ -7,7 +7,6 @@ import pandas as pd
 from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import BaseModel
 
-from foresight_ml.bearings.predict import thin
 from foresight_ml.engines.data import COLUMNS
 from foresight_ml.engines.predict import EngineModel
 
@@ -23,6 +22,7 @@ MAX_ROWS = 60_000
 MAX_ENGINES = 300
 SOON, LATER = 30, 80  # cycles left: the ranges whose error bands were measured separately
 RECORDED = 20  # the engines closest to failure written to the to-do list
+DRAWN, POINTS = 50, 40  # engines closest to failure whose history is drawn, and at how many cycles
 
 
 class Engine(BaseModel):
@@ -33,7 +33,7 @@ class Engine(BaseModel):
     high: float
     band: Severity
     unfamiliar: bool  # readings unlike anything the model learnt from: do not trust the number
-    at: list[float]  # cycle numbers, thinned for drawing
+    at: list[float]  # cycle numbers, for drawing; empty beyond the engines the page lists
     history: list[float]  # the estimate at each of them
 
 
@@ -60,22 +60,36 @@ def _band(remaining: float) -> Severity:
     return Severity.WATCH if remaining <= LATER else Severity.OK
 
 
-def _engine(model: EngineModel, unit: int, history: pd.DataFrame) -> Engine:
-    estimates = model.trajectory(history)
-    remaining = float(estimates[-1])
-    low, high = model.interval(remaining)
-    at, drawn = thin(history.cycle.to_numpy(float), estimates.astype(float))
-    return Engine(
-        engine=unit,
-        cycles=int(history.cycle.iloc[-1]),
-        remaining=round(remaining, 1),
-        low=round(float(low), 1),
-        high=round(float(high), 1),
-        band=_band(remaining),
-        unfamiliar=model.unfamiliar(history),
-        at=at,
-        history=drawn,
-    )
+def _rank(model: EngineModel, histories: list[tuple[int, pd.DataFrame]]) -> list[Engine]:
+    """Every engine with its life left, least first. Only the first ones get a drawn history."""
+    frames = [history for _, history in histories]
+    latest = model.estimates(frames, [np.array([len(f) - 1]) for f in frames])
+    remaining = np.array([float(x[0]) for x in latest])
+    order = np.argsort(remaining, kind="stable")
+    listed = order[:DRAWN]
+    cycles = [np.unique(np.linspace(0, len(frames[i]) - 1, POINTS).round().astype(int)) for i in listed]
+    drawn = model.estimates([frames[i] for i in listed], cycles)
+    lines = {int(i): (rows, found) for i, rows, found in zip(listed, cycles, drawn, strict=True)}
+
+    engines = []
+    for i in order:
+        (unit, history), left = histories[i], float(remaining[i])
+        rows, found = lines.get(int(i), (np.array([], int), np.array([])))
+        low, high = model.interval(left)
+        engines.append(
+            Engine(
+                engine=unit,
+                cycles=int(history.cycle.iloc[-1]),
+                remaining=round(left, 1),
+                low=round(float(low), 1),
+                high=round(float(high), 1),
+                band=_band(left),
+                unfamiliar=model.unfamiliar(history),
+                at=history.cycle.to_numpy(float)[rows].tolist(),
+                history=[round(float(v), 1) for v in found],
+            )
+        )
+    return engines
 
 
 @router.post("/check", openapi_extra=MACHINE, dependencies=[user_limit("limit_predict")])
@@ -86,10 +100,7 @@ def check(
     asset: Annotated[AssetName, Form()] = "",
 ) -> EnginesResult:
     frame = _table(readings)
-    engines = sorted(
-        (_engine(model, int(unit), history) for unit, history in frame.groupby("unit")),
-        key=lambda e: e.remaining,
-    )
+    engines = _rank(model, [(int(unit), history) for unit, history in frame.groupby("unit")])
     label = f"{asset} " if asset else ""
     troubled = [e for e in engines if e.band is not Severity.OK][:RECORDED]
     for e in troubled:

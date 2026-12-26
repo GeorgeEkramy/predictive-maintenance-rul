@@ -27,17 +27,28 @@ class EngineModel:
         trees = gzip.decompress((folder / "trees.txt.gz").read_bytes()).decode()
         self.trees = lgb.Booster(model_str=trees)
 
-    def trajectory(self, engine: pd.DataFrame) -> np.ndarray:
-        """The estimate after each cycle of one engine, using only what was known by then."""
-        regime, scores = self.regimes.apply(engine)
-        cycle = engine.cycle.to_numpy(float)
-        estimates = {"trees": self.trees.predict(features.table(scores, cycle, regime), num_threads=1)}
-        stacked = features.windows(features.channels(scores, cycle)).astype("float32")
+    def estimates(self, engines: list[pd.DataFrame], rows: list[np.ndarray]) -> list[np.ndarray]:
+        """Each engine's life left after the cycles at ``rows``, using only what was known by then.
+
+        All engines go through the models in one batch: far quicker than one at a time.
+        """
+        tables, stacked = [], []
+        for engine, wanted in zip(engines, rows, strict=True):
+            regime, scores = self.regimes.apply(engine)
+            cycle = engine.cycle.to_numpy(float)
+            tables.append(features.table(scores, cycle, regime)[wanted])
+            stacked.append(features.windows(features.channels(scores, cycle))[wanted])
+        x = np.concatenate(stacked).astype("float32")
+        weights = self.meta["weights"]
+        mixed = weights.get("trees", 0) * self.trees.predict(np.concatenate(tables), num_threads=1)
         for kind, sessions in self.networks.items():
-            outputs = [s.run(None, {"x": stacked})[0] for s in sessions]
-            estimates[kind] = np.mean(outputs, axis=0) * self.clip
-        mixed = sum(weight * estimates[kind] for kind, weight in self.meta["weights"].items())
-        return np.clip(mixed, 0, self.clip)
+            outputs = [s.run(None, {"x": x})[0] for s in sessions]
+            mixed += weights[kind] * np.mean(outputs, axis=0) * self.clip
+        return np.split(np.clip(mixed, 0, self.clip), np.cumsum([len(r) for r in rows])[:-1])
+
+    def trajectory(self, engine: pd.DataFrame) -> np.ndarray:
+        """The estimate after every cycle of one engine."""
+        return self.estimates([engine], [np.arange(len(engine))])[0]
 
     def unfamiliar(self, engine: pd.DataFrame) -> bool:
         """Whether many readings lie far outside what these sensors did in training."""
@@ -45,7 +56,7 @@ class EngineModel:
         return bool((np.abs(scores) > 8).mean() > 0.05)
 
     def interval(self, estimate: float) -> tuple[float, float]:
-        """The range that held the truth 8 times in 10 on engines the model had not seen."""
+        """The range that held the truth 8 times in 10 on training engines held out, 73 in 100 on NASA's test set."""
         for band in self.meta["intervals"]:
             if estimate <= band["up_to"]:
                 break

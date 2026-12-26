@@ -64,7 +64,9 @@ def test_engines_are_ranked_by_the_life_they_have_left(site, header, sep):
     first, second = body["engines"]
     assert (first["engine"], second["engine"]) == (2, 1)
     assert first["low"] <= first["remaining"] <= first["high"] <= body["clip"] + 100
-    assert first["cycles"] == 68 and len(first["at"]) == len(first["history"]) == 68
+    assert first["cycles"] == 68 and (first["at"][0], first["at"][-1]) == (1, 68)
+    assert len(first["at"]) == len(first["history"]) == 40  # enough to draw a line
+    assert first["history"][-1] == first["remaining"]
     assert not first["unfamiliar"]
 
 

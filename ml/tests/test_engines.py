@@ -85,6 +85,19 @@ def test_a_saved_model_estimates_from_the_past_only(trained):
     assert ((whole >= 0) & (whole <= SETTINGS["clip"])).all()
 
 
+def test_engines_in_one_batch_get_the_same_answer_as_one_at_a_time(trained):
+    folder, out = trained
+    model = EngineModel(out)
+    table = data.read(folder / "train_FD001.txt", "FD001")
+    engines = [history for _, history in table.groupby("unit")][:3]
+    wanted = [np.array([0, len(e) - 1]) for e in engines]
+
+    together = model.estimates(engines, wanted)
+
+    for found, engine_, rows in zip(together, engines, wanted, strict=True):
+        np.testing.assert_allclose(found, model.trajectory(engine_)[rows], rtol=1e-5)
+
+
 def test_the_range_contains_the_estimate_and_is_never_negative(trained):
     model = EngineModel(trained[1])
 
