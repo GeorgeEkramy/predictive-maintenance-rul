@@ -43,7 +43,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install bandit==1.9.4
-      - run: bandit -r ml/foresight_ml
+      - run: bandit -r backend/app ml/foresight_ml
 
   dependencies:
     name: Dependency audit
