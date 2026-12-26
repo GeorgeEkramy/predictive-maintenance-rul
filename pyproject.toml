@@ -26,7 +26,7 @@ train = [
     "torch>=2.9",
 ]
 dev = [
-    "bandit>=1.9",
+    "bandit>=1.9.4",
     "pip-audit>=2.9",
     "pytest>=8.4",
     "pytest-cov>=7.0",
