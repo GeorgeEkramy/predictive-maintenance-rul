@@ -2,9 +2,10 @@
 
 from pathlib import Path
 
+from foresight_ml.disks.predict import DiskModel
 from foresight_ml.tools.predict import ToolModel
 
-LOADERS = {"tools": ToolModel}
+LOADERS = {"disks": DiskModel, "tools": ToolModel}
 
 
 def load_all(folder: Path) -> dict[str, object]:
