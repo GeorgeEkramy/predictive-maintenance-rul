@@ -182,6 +182,7 @@
  "The recording never changes. Check the sensor and record again.": "La grabación no cambia nunca. Revise el sensor y vuelva a grabar.",
  "The request could not be completed.": "No se pudo completar la solicitud.",
  "The request could not be read. Reload the page and try again.": "No se pudo leer la solicitud. Recargue la página e inténtelo de nuevo.",
+ "The upload could not be read. Please try again.": "No se pudo leer el archivo enviado. Inténtalo de nuevo.",
  "The username or password is not correct.": "El usuario o la contraseña no son correctos.",
  "The username or recovery code is not correct.": "El nombre de usuario o el código de recuperación no es correcto.",
  "There are too many engines. The most is {limit}.": "Hay demasiados motores. El máximo es {limit}.",

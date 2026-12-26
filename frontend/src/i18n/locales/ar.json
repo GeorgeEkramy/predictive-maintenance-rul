@@ -182,6 +182,7 @@
  "The recording never changes. Check the sensor and record again.": "التسجيل لا يتغير أبداً. افحص الحساس وسجّل مرة أخرى.",
  "The request could not be completed.": "تعذّر إتمام الطلب.",
  "The request could not be read. Reload the page and try again.": "تعذّرت قراءة الطلب. أعد تحميل الصفحة وحاول مرة أخرى.",
+ "The upload could not be read. Please try again.": "تعذّرت قراءة الملف المرفوع. يُرجى المحاولة مرة أخرى.",
  "The username or password is not correct.": "اسم المستخدم أو كلمة المرور غير صحيحة.",
  "The username or recovery code is not correct.": "اسم المستخدم أو رمز الاستعادة غير صحيح.",
  "There are too many engines. The most is {limit}.": "عدد المحركات كبير جداً. الحد الأقصى {limit}.",

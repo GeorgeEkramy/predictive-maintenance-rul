@@ -4,6 +4,7 @@ import logging
 import re
 import time
 import uuid
+import zlib
 
 from prometheus_client import Counter, Histogram
 from starlette.datastructures import Headers, MutableHeaders
@@ -62,7 +63,10 @@ class SecurityHeadersMiddleware:
 
 
 class BodyLimitMiddleware:
-    """Reject oversized bodies, whether or not the client declares a length."""
+    """Reject oversized bodies, whether or not the client declares a length, and unpack compressed ones.
+
+    A compressed upload is limited twice: as sent, and again as unpacked.
+    """
 
     def __init__(self, app, max_bytes: int):
         self.app, self.max_bytes = app, max_bytes
@@ -70,9 +74,10 @@ class BodyLimitMiddleware:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
-        declared = Headers(scope=scope).get("content-length", "0")
+        headers = Headers(scope=scope)
+        declared = headers.get("content-length", "0")
         if not declared.isdigit() or int(declared) > self.max_bytes:
-            return await self._reject(scope, receive, send)
+            return await self._too_large(scope, receive, send)
 
         body, more = bytearray(), True
         while more:
@@ -82,7 +87,24 @@ class BodyLimitMiddleware:
             body += message.get("body", b"")
             more = message.get("more_body", False)
             if len(body) > self.max_bytes:
-                return await self._reject(scope, receive, send)
+                return await self._too_large(scope, receive, send)
+
+        if (encoding := headers.get("content-encoding", "identity").lower()) != "identity":
+            unpack = zlib.decompressobj(16 + zlib.MAX_WBITS)  # gzip
+            try:
+                if encoding != "gzip":
+                    raise zlib.error
+                # One byte past the limit is enough to know, however far the body would expand.
+                body = unpack.decompress(bytes(body), self.max_bytes + 1)
+                if len(body) > self.max_bytes:
+                    return await self._too_large(scope, receive, send)
+                if not unpack.eof or unpack.unused_data:
+                    raise zlib.error
+            except zlib.error:
+                unreadable = AppError("The upload could not be read. Please try again.")
+                return await self._reject(unreadable, 400, scope, receive, send)
+            kept = [h for h in scope["headers"] if h[0] not in (b"content-encoding", b"content-length")]
+            scope = scope | {"headers": [*kept, (b"content-length", str(len(body)).encode())]}
 
         replayed = False
 
@@ -95,10 +117,14 @@ class BodyLimitMiddleware:
 
         await self.app(scope, replay, send)
 
-    async def _reject(self, scope, receive, send):
-        error = AppError("The file is too large. Choose a smaller one.")
+    async def _too_large(self, scope, receive, send):
+        await self._reject(
+            AppError("The file is too large. Choose a smaller one."), 413, scope, receive, send
+        )
+
+    async def _reject(self, error: AppError, status: int, scope, receive, send):
         body = {"detail": error.detail, "message": error.message}
-        await JSONResponse(body, 413)(scope, receive, send)
+        await JSONResponse(body, status)(scope, receive, send)
 
 
 class ObservabilityMiddleware:

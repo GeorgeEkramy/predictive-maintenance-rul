@@ -182,6 +182,7 @@
  "The recording never changes. Check the sensor and record again.": "录音数值从未变化。请检查传感器后重新录制。",
  "The request could not be completed.": "无法完成请求。",
  "The request could not be read. Reload the page and try again.": "无法读取请求。请重新加载页面后重试。",
+ "The upload could not be read. Please try again.": "无法读取上传的内容。请重试。",
  "The username or password is not correct.": "用户名或密码不正确。",
  "The username or recovery code is not correct.": "用户名或恢复代码不正确。",
  "There are too many engines. The most is {limit}.": "发动机太多，最多 {limit} 台。",

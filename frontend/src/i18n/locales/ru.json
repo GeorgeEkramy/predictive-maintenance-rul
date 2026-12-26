@@ -182,6 +182,7 @@
  "The recording never changes. Check the sensor and record again.": "Сигнал не меняется. Проверьте датчик и запишите заново.",
  "The request could not be completed.": "Не удалось выполнить запрос.",
  "The request could not be read. Reload the page and try again.": "Не удалось прочитать запрос. Перезагрузите страницу и повторите.",
+ "The upload could not be read. Please try again.": "Не удалось прочитать загруженный файл. Повторите попытку.",
  "The username or password is not correct.": "Неверное имя пользователя или пароль.",
  "The username or recovery code is not correct.": "Имя пользователя или код восстановления неверны.",
  "There are too many engines. The most is {limit}.": "Слишком много двигателей. Максимум {limit}.",

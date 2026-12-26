@@ -69,6 +69,7 @@ export const SERVER_MESSAGES = [
   msg("The recording never changes. Check the sensor and record again."),
   msg("The request could not be completed."),
   msg("The request could not be read. Reload the page and try again."),
+  msg("The upload could not be read. Please try again."),
   msg("The username or password is not correct."),
   msg("The username or recovery code is not correct."),
   msg("There are too many engines. The most is {limit}."),
