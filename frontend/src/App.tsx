@@ -16,6 +16,7 @@ const Disk = lazy(() => import("./pages/Disk"));
 const Bearing = lazy(() => import("./pages/Bearing"));
 const Log = lazy(() => import("./pages/Log"));
 const Parts = lazy(() => import("./pages/Parts"));
+const Vibration = lazy(() => import("./pages/Vibration"));
 const About = lazy(() => import("./pages/About"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Account = lazy(() => import("./pages/Account"));
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="bearing" element={account(<Bearing />)} />
           <Route path="log" element={account(<Log />)} />
           <Route path="parts" element={account(<Parts />)} />
+          <Route path="vibration" element={account(<Vibration />)} />
           {/* The server enforces the role; this only hides a page that would fail. */}
           <Route path="admin" element={account(seesAdmin(session) ? <Admin /> : <NotFound />)} />
           <Route path="about" element={<About />} />

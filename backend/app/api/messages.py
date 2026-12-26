@@ -27,6 +27,9 @@ LABELS = {
     "telemetry": "Sensor readings",
     "torque_nm": "Torque",
     "wear_min": "Tool wear",
+    "size": "Machine size",
+    "support": "How it is mounted",
+    "velocity": "Vibration speed",
     "current_password": "Current password",  # nosec B105
     "name": "Name",
     "new_password": "New password",  # nosec B105

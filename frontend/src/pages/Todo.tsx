@@ -9,7 +9,7 @@ import { Button, Card, Empty, ErrorNote, Field, Loading, PageHeader, Select, Sta
 import { msg, t } from "../i18n";
 import { download, get, post, remove } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { chance, dateTime, whole } from "../lib/format";
+import { chance, dateTime, decimal, whole } from "../lib/format";
 import { notify } from "../lib/notify";
 import type { Check, Kind, Severity } from "../lib/types";
 
@@ -22,6 +22,7 @@ const KINDS: Record<Kind, string> = {
   bearing: msg("Bearing"),
   log: msg("Any machine log"),
   part: msg("Replacement planner"),
+  vibration: msg("Vibration level"),
 };
 const PARTS = { inner: msg("inner race"), ball: msg("ball"), outer: msg("outer race") };
 const START = [
@@ -30,6 +31,7 @@ const START = [
   { to: "/tool", label: msg("Machine tool") },
   { to: "/disk", label: msg("Hard disk") },
   { to: "/bearing", label: msg("Bearing") },
+  { to: "/vibration", label: msg("Vibration level") },
   { to: "/log", label: msg("Any machine log") },
   { to: "/parts", label: msg("Replacement planner") },
 ];
@@ -42,6 +44,9 @@ function found({ kind, facts }: Check): string {
     if (facts.probability === undefined) return t("No part close to failing among {count}", { count: whole(facts.parts ?? 0) });
     if (facts.due) return t("Past the age to replace it. Chance of failing before the next look: {chance}", { chance: p });
     return t("Chance of failing before the next look: {chance}", { chance: p });
+  }
+  if (kind === "vibration") {
+    return t("Vibration {value} mm/s, zone {zone}", { value: decimal(facts.velocity ?? 0), zone: facts.zone ?? "" });
   }
   if (kind === "disk") return t("Chance of failing within 30 days: {chance}", { chance: p });
   if (kind === "bearing") {

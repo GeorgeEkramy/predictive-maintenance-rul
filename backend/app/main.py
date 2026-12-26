@@ -30,6 +30,7 @@ from .api.routes import (
     logs,
     parts,
     tools,
+    vibration,
 )
 from .core.config import Settings, get_settings
 from .core.errors import AppError, ConflictError, InvalidInputError, UnavailableError
@@ -83,7 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(ObservabilityMiddleware)
 
     _add_error_handlers(app)
-    routers = (auth, account, checks, admin, bearings, disks, engines, fleet, logs, parts, tools)
+    routers = (auth, account, checks, admin, bearings, disks, engines, fleet, logs, parts, tools, vibration)
     for router in (module.router for module in routers):
         app.include_router(router, prefix="/api/v1")
     app.include_router(health.router)
