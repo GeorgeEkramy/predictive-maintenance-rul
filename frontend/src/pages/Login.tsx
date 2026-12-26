@@ -1,4 +1,4 @@
-import { Activity, CircleDot, Factory, HardDrive, Plane, TrendingUp, Wrench } from "lucide-react";
+import { Activity, AudioWaveform, CalendarClock, CircleDot, Factory, HardDrive, Plane, TrendingUp, Wrench } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useLocation } from "react-router";
@@ -28,6 +28,8 @@ const OFFERS = [
   { icon: HardDrive, title: msg("Hard disk"), text: msg("Is this disk about to fail? Paste the health report it gives about itself.") },
   { icon: CircleDot, title: msg("Bearing"), text: msg("Is a motor or fan bearing damaged? Upload a recording from a vibration sensor.") },
   { icon: TrendingUp, title: msg("Any machine log"), text: msg("Upload readings of any machine. It learns what normal looks like from the first part and shows where that changed.") },
+  { icon: AudioWaveform, title: msg("Vibration level"), text: msg("Is this machine shaking too much? Type the reading of your vibration meter.") },
+  { icon: CalendarClock, title: msg("Replacement planner"), text: msg("When should a part be replaced? Learnt from your own record of how long yours lasted. No sensors needed.") },
 ];
 
 /** Sign in, create an account or reset a password: at /login, and in place of pages that need an account. */
