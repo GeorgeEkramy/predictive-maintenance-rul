@@ -173,6 +173,9 @@ def checks(audit: Audit, page, label: str, say: Say) -> None:
     chosen("parts.csv")
     press("Plan replacements")
     result("parts", "Replace each part when it reaches")
+    page.get_by_label(say("How much does one run in a week? (same unit as the ages)")).fill("50")
+    press("Add these dates to a calendar")
+    audit.check(page, f"{label} parts dated")
 
     open_page(audit, page, say, "Machine fleet", label)
     buttons = page.get_by_role("button", name=say("Use the example"), exact=True)

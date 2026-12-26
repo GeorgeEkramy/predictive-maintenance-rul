@@ -7,6 +7,7 @@ export const whole = (value: number) => number(value, { maximumFractionDigits: 0
 export const decimal = (value: number, digits = 2) => number(value, { maximumFractionDigits: digits });
 export const percent = (value: number, digits = 0) =>
   number(value, { style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits });
+export const dayOf = (date: Date) => new Intl.DateTimeFormat(locale(), { dateStyle: "medium" }).format(date);
 export const dateTime = (iso: string) =>
   new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
