@@ -122,6 +122,8 @@ A damaged bearing knocks. The knocks are hard to see in the raw vibration and ea
 
 - **To-do list:** everything found, most urgent first; mark done with a note, reopen, delete, export to CSV.
 - **Machine history:** a machine's name opens everything checked under it, with its vibration over time.
+- **Labels and phones:** print a QR label for a machine, and scanning it opens that history. The site can be added
+  to a phone's home screen. It needs a connection: the checks run on the server.
 - **Examples:** every check has a file to try it with.
 - **Accounts:** open sign-up or admin-created, recovery code for a forgotten password, two-step sign-in, API keys,
   account deletion, audit log. A demo can be entered without an account.
