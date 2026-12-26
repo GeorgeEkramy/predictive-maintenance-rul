@@ -47,17 +47,25 @@ def example(name: str) -> bytes:
 
 
 def status_for_size(path: str, size: int, headers: dict) -> int:
-    """Only announce a body of this size: a server that refuses it answers without reading it."""
+    """Announce a body of this size: a server that refuses it answers without reading it.
+
+    Some hosts take the whole body before they answer, so it is then really sent.
+    """
     url = urllib.parse.urlsplit(BASE)
     kind = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
-    connection = kind(url.netloc, timeout=20)
-    connection.putrequest("POST", path)
-    for name, value in (headers | {"Content-Length": str(size)}).items():
-        connection.putheader(name, value)
-    connection.endheaders()
-    status = connection.getresponse().status
-    connection.close()
-    return status
+    for body, patience in ((None, 20), (b"x" * size, 180)):
+        connection = kind(url.netloc, timeout=patience)
+        try:
+            connection.putrequest("POST", path)
+            for name, value in (headers | {"Content-Length": str(size)}).items():
+                connection.putheader(name, value)
+            connection.endheaders(body)
+            return connection.getresponse().status
+        except TimeoutError:
+            if body:
+                raise
+        finally:
+            connection.close()
 
 
 def check(name: str, passed: bool) -> None:
