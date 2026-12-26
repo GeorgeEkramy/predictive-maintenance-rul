@@ -1,0 +1,16 @@
+# Failure of a spinning hard disk within 30 days.
+max_rounds: 3000
+trees:
+  objective: binary
+  metric: auc
+  learning_rate: 0.02
+  num_leaves: 31
+  min_data_in_leaf: 400
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  lambda_l2: 10
+  verbose: -1
+false_alarms:        # share of healthy readings each alarm level is allowed to flag
+  watch: 0.05
+  high: 0.005
