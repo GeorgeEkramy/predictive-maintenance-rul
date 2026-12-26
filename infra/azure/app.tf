@@ -15,8 +15,8 @@ locals {
     FORESIGHT_CORS_ORIGINS  = "[]"
     FORESIGHT_DEMO          = tostring(var.demo)
     FORESIGHT_SIGNUP        = tostring(var.signup)
-    FORWARDED_ALLOW_IPS = "127.0.0.1"
-    SECRETS_VERSION     = tostring(var.secrets_version) # a new value restarts the replicas
+    FORWARDED_ALLOW_IPS     = "127.0.0.1"
+    SECRETS_VERSION         = tostring(var.secrets_version) # a new value restarts the replicas
   }
   # Only the platform's ingress can reach the console, so the address it reports is trusted. Behind Front Door the
   # visitor is in X-Azure-SocketIP, and only requests carrying our profile's ID are served.

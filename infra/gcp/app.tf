@@ -10,8 +10,8 @@ locals {
     FORESIGHT_CORS_ORIGINS  = "[]"
     FORESIGHT_DEMO          = tostring(var.demo)
     FORESIGHT_SIGNUP        = tostring(var.signup)
-    FORWARDED_ALLOW_IPS = "127.0.0.1"
-    SECRETS_VERSION     = tostring(var.secrets_version) # a new value rolls a new revision
+    FORWARDED_ALLOW_IPS     = "127.0.0.1"
+    SECRETS_VERSION         = tostring(var.secrets_version) # a new value rolls a new revision
   }
   # Only Google's front end can reach the console. Behind the load balancer the visitor's address is in X-Client-IP,
   # which the balancer sets, replacing anything the visitor sent.
