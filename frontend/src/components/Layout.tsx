@@ -28,7 +28,8 @@ const PAGES = [
 
 export function Layout() {
   const { session, signOut } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const sent: string | undefined = state?.message; // a message sent along with the move
   const language = useLanguage();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -40,10 +41,11 @@ export function Layout() {
   }, [pathname, language]); // apart from the focus below: choosing a language must not move it
 
   useEffect(() => {
-    notify(null); // a message belongs to the page it appeared on
+    // A message belongs to the page it appeared on, or to the page it was sent along to.
+    notify(sent ? { message: sent } : null);
     if (first.current) first.current = false;
     else main.current?.focus();
-  }, [pathname]);
+  }, [pathname, sent]);
 
   const pages = PAGES.filter((page) => !page.adminOnly || !session || seesAdmin(session));
 

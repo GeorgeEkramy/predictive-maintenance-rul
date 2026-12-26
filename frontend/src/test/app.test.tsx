@@ -5,6 +5,7 @@ import axe from "axe-core";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { Toaster } from "../components/feedback";
 import { fleetReading } from "../lib/reasons";
 import { AuthProvider } from "../lib/auth";
 
@@ -33,6 +34,7 @@ function renderApp(path: string) {
       <MemoryRouter initialEntries={[path]}>
         <AuthProvider>
           <App />
+          <Toaster />
         </AuthProvider>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -132,6 +134,17 @@ describe("the checks", () => {
     await user.click(screen.getByRole("button", { name: "Check this disk" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("solid-state disk");
     expect(await problems()).toEqual([]);
+  });
+
+  it("still says the account was deleted after moving to the sign-in page", async () => {
+    server({ "/auth/two-step": { enabled: false }, "/auth/keys": [], "/auth/delete": new Response(null, { status: 204 }) });
+    renderApp("/account");
+    const user = userEvent.setup();
+    await screen.findByRole("button", { name: "Delete my account" });
+    await user.type(screen.getAllByLabelText("Current password").at(-1)!, "a-long-enough-password");
+    await user.click(screen.getByLabelText("I understand this cannot be undone"));
+    await user.click(screen.getByRole("button", { name: "Delete my account" }));
+    expect(await screen.findByText("Your account was deleted.")).toBeInTheDocument();
   });
 
   it("names the fleet model's inputs in words", () => {

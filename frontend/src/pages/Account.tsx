@@ -63,8 +63,7 @@ export default function Account() {
                 submit={async (form) => {
                   await api.deleteAccount(text(form, "current"));
                   leave();
-                  void navigate("/login");
-                  notify({ message: msg("Your account was deleted.") });
+                  void navigate("/login", { state: { message: msg("Your account was deleted.") } });
                 }}
               >
                 {current}
