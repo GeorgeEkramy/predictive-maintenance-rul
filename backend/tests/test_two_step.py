@@ -35,6 +35,7 @@ def turned_on(site, clock) -> tuple[dict, str, str]:
     who, recovery = register(site)
     setup = site.post(f"{AUTH}/two-step/start", json={"password": PASSWORD}, headers=who).json()
     assert setup["qr"].startswith("data:image/svg+xml") and setup["secret"] in setup["uri"]
+    assert setup["uri"].startswith("otpauth://totp/Foresight%3A") and setup["uri"].endswith("&issuer=Foresight")
     confirm = site.post(f"{AUTH}/two-step/confirm", json={"code": code(setup["secret"])}, headers=who)
     assert confirm.status_code == 204, confirm.text
     clock[0] += 30  # the confirming code is spent
