@@ -80,3 +80,51 @@ def read_signal(upload: UploadFile, max_samples: int) -> np.ndarray:
     if len(signal) < 0.99 * len(values) or not len(signal):
         raise InvalidInputError("{file} could not be read as a list of numbers.", file=name)
     return signal
+
+
+def read_columns(upload: UploadFile, columns: Sequence[str], max_rows: int) -> pd.DataFrame:
+    """A table of numbers, separated by commas or spaces. With a heading line the columns are found by
+    name; without one they must be ``columns`` in that order.
+    """
+    name = (upload.filename or "file")[:80]
+    first = upload.file.readline(10_000).decode("utf-8-sig", errors="replace")
+    upload.file.seek(0)
+    words = first.replace(",", " ").split()
+    try:
+        headed = bool(words) and not np.isfinite(float(words[0]))
+    except ValueError:
+        headed = True
+    try:
+        frame = pd.read_csv(
+            upload.file,
+            sep="," if "," in first else r"\s+",
+            header=0 if headed else None,
+            nrows=max_rows + 1,
+            encoding="utf-8-sig",
+            skipinitialspace=True,
+        )
+    except (ValueError, UnicodeDecodeError, OverflowError) as error:
+        raise InvalidInputError("{file} could not be read as a CSV file.", file=name) from error
+    if headed:
+        frame.columns = [str(c).strip().lower() for c in frame.columns]
+        if missing := [c for c in columns if c not in frame.columns]:
+            raise InvalidInputError(
+                "{file} is missing these columns: {columns}.", file=name, columns=", ".join(missing)
+            )
+    elif frame.shape[1] == len(columns):
+        frame.columns = list(columns)
+    else:
+        raise InvalidInputError(
+            "{file} needs {count} columns in this order: {columns}.",
+            file=name,
+            count=len(columns),
+            columns=", ".join(columns),
+        )
+    if len(frame) > max_rows:
+        raise InvalidInputError("{file} has too many rows. The most is {limit}.", file=name, limit=max_rows)
+    if frame.empty:
+        raise InvalidInputError("{file} has no rows.", file=name)
+    frame = frame[list(columns)].apply(pd.to_numeric, errors="coerce")
+    if not np.isfinite(frame.to_numpy(float)).all():
+        raise InvalidInputError("{file} has an empty value or one that is not a number.", file=name)
+    return frame

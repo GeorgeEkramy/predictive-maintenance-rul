@@ -32,7 +32,7 @@ export interface Check {
   kind: Kind;
   asset: string;
   severity: Severity;
-  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number };
+  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number; engines?: number };
   created_by: string;
   created_at: string;
   done_at: string | null;
@@ -74,6 +74,23 @@ export interface BearingResult {
   marks: Record<"inner" | "ball" | "outer", number>;
   spectrum_hz: number[];
   spectrum: number[];
+}
+
+export interface EngineLife {
+  engine: number;
+  cycles: number;
+  remaining: number;
+  low: number;
+  high: number;
+  band: Severity;
+  unfamiliar: boolean;
+  at: number[];
+  history: number[];
+}
+
+export interface EnginesResult {
+  clip: number;
+  engines: EngineLife[];
 }
 
 export interface AlarmPeriod {

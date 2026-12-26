@@ -1,0 +1,22 @@
+# Remaining useful life of turbofan engines.
+clip: 125            # longer remaining lives are all taught as this: early wear cannot be seen
+folds: 5             # grouped by engine, so no engine is on both sides
+networks: [cnn, gru]
+epochs: 24
+batch: 512
+max_lr: 0.003
+max_rounds: 4000
+trees:
+  objective: huber
+  alpha: 5
+  metric: rmse
+  learning_rate: 0.03
+  num_leaves: 31
+  min_data_in_leaf: 200
+  feature_fraction: 0.6
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  lambda_l2: 5
+  verbose: -1
+interval_edges: [30, 80]   # separate error bands for "soon", "a while" and "far off"
+interval_level: 0.8

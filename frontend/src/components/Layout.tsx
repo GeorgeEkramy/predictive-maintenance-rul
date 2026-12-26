@@ -1,4 +1,4 @@
-import { Activity, CalendarClock, ChartColumn, CircleDot, Factory, HardDrive, ListChecks, LogIn, LogOut, Menu, TrendingUp, Users, Wrench } from "lucide-react";
+import { Activity, CalendarClock, ChartColumn, CircleDot, Factory, HardDrive, ListChecks, LogIn, LogOut, Menu, Plane, TrendingUp, Users, Wrench } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { seesAdmin, useAuth } from "../lib/auth";
@@ -17,6 +17,7 @@ const OTHER_TITLES: Record<string, string> = {
 
 const PAGES = [
   { to: "/", label: msg("To-do list"), icon: ListChecks },
+  { to: "/engine", label: msg("Jet engine"), icon: Plane },
   { to: "/fleet", label: msg("Machine fleet"), icon: Factory },
   { to: "/tool", label: msg("Machine tool"), icon: Wrench },
   { to: "/disk", label: msg("Hard disk"), icon: HardDrive },

@@ -1,4 +1,4 @@
-import { Activity, CircleDot, Factory, HardDrive, TrendingUp, Wrench } from "lucide-react";
+import { Activity, CircleDot, Factory, HardDrive, Plane, TrendingUp, Wrench } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useLocation } from "react-router";
@@ -22,6 +22,7 @@ const TITLES: Record<Mode, string> = {
 const link = "flex min-h-11 items-center text-sm font-medium text-brand underline";
 
 const OFFERS = [
+  { icon: Plane, title: msg("Jet engine"), text: msg("How many more flights can each turbofan engine make? Upload its sensor history.") },
   { icon: Factory, title: msg("Machine fleet"), text: msg("Which machines are likely to lose a component in the next 24 hours?") },
   { icon: Wrench, title: msg("Machine tool"), text: msg("Will this setting break something? Type the readings of your lathe or mill.") },
   { icon: HardDrive, title: msg("Hard disk"), text: msg("Is this disk about to fail? Paste the health report it gives about itself.") },

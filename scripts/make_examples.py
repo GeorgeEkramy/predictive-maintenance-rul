@@ -1,5 +1,9 @@
-"""Small made-up files the web pages can be tried with."""
+"""Small files the web pages can be tried with: made up, except the engines.
 
+python scripts/make_examples.py [folder with NASA's C-MAPSS files]
+"""
+
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -105,9 +109,11 @@ User Capacity:    4,000,787,030,016 bytes [4.00 TB]
 Rotation Rate:    5425 rpm
 
 ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_FAILED RAW_VALUE
+  3 Spin_Up_Time            0x0003   096   095   000    Pre-fail  Always       -       0
   4 Start_Stop_Count        0x0032   100   100   020    Old_age   Always       -       1302
   5 Reallocated_Sector_Ct   0x0033   098   098   010    Pre-fail  Always       -       328
   9 Power_On_Hours          0x0032   070   070   000    Old_age   Always       -       26514
+ 10 Spin_Retry_Count        0x0013   100   100   097    Pre-fail  Always       -       0
  12 Power_Cycle_Count       0x0032   100   100   020    Old_age   Always       -       842
 187 Reported_Uncorrect      0x0032   088   088   000    Old_age   Always       -       12
 188 Command_Timeout         0x0032   100   099   000    Old_age   Always       -       0 0 3
@@ -120,6 +126,13 @@ ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_
     encoding="utf-8",
     newline="\n",
 )
+# Three jet engines with about 10, 60 and 120 flights left, from NASA's C-MAPSS test runs (public domain).
+if len(sys.argv) > 1:
+    data = Path(sys.argv[1])
+    runs, left = np.loadtxt(data / "test_FD001.txt"), np.loadtxt(data / "RUL_FD001.txt")
+    picks = [int(np.argmin(np.abs(left - flights))) + 1 for flights in (10, 60, 120)]
+    np.savetxt(out / "engines.txt", runs[np.isin(runs[:, 0], picks)], fmt="%.8g", newline="\n")
+
 for file in sorted(out.iterdir()):
     print(file.name, file.stat().st_size)
 
