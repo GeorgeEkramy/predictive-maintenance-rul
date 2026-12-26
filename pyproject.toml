@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "predictive-maintenance"
+version = "0.1.0"
+description = "Predictive maintenance: remaining useful life, failure and anomaly detection"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "lightgbm>=4.6",
+    "numpy>=2.3",
+    "onnxruntime>=1.23",
+    "pandas>=2.3",
+]
+
+[project.optional-dependencies]
+train = [
+    "matplotlib>=3.10",
+    "onnx>=1.19",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.7",
+    "scipy>=1.16",
+    "torch>=2.9",
+]
+dev = [
+    "bandit>=1.9",
+    "pip-audit>=2.9",
+    "pytest>=8.4",
+    "pytest-cov>=7.0",
+    "ruff>=0.15",
+]
+
+[tool.setuptools.packages.find]
+where = ["ml"]
+exclude = ["tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["ml/tests"]
+pythonpath = ["ml"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+src = ["ml"]
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["foresight_ml"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
