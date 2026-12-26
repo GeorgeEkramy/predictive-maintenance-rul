@@ -142,6 +142,12 @@ def checks(audit: Audit, page, label: str, say: Say) -> None:
     press("Check this disk")
     result("disk", "Chance of failing within 30 days")
 
+    open_page(audit, page, say, "Jet engine", label)
+    press("Use the example")
+    chosen("engines.txt")
+    press("Check the engines")
+    result("engine", "Least life left first")
+
     open_page(audit, page, say, "Bearing", label)
     press("Use the example")
     chosen("bearing.csv")

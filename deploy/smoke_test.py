@@ -103,6 +103,9 @@ fields = {"rate": "12000", "rpm": "1750"}
 status, _, body = upload("/api/v1/bearings/check", {"recording": example("bearing.csv")}, fields, auth)
 check("a knocking bearing is noticed", status == 200 and json.loads(body)["band"] != "ok")
 
+status, _, body = upload("/api/v1/engines/check", {"readings": example("engines.txt")}, {}, auth)
+check("jet engines are ranked", status == 200 and json.loads(body)["engines"][0]["band"] == "high")
+
 status, _, body = upload("/api/v1/logs/check", {"log": example("log.csv")}, {}, auth)
 check("a drifting log is noticed", status == 200 and json.loads(body)["periods"])
 

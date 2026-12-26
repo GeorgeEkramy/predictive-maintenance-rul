@@ -66,7 +66,7 @@ export default function Engine() {
         </form>
       </Card>
       {result && drawn && (
-        <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Card title={t("Least life left first")} hint={t("Engines checked: {count}", { count: whole(result.engines.length) })}>
             <ul className="divide-y divide-line">
               {result.engines.slice(0, SHOWN).map((engine) => (
