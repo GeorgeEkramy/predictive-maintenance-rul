@@ -26,5 +26,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=4)"]
 # One worker per container: scale with replicas so every process is visible to metrics and health checks.
+# Idle connections are kept longer than the proxy keeps them (60 s), or it can send a request on one just closed.
 CMD ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8000", \
-     "--proxy-headers", "--no-server-header", "--no-access-log", "--timeout-graceful-shutdown", "20"]
+     "--proxy-headers", "--no-server-header", "--no-access-log", "--timeout-graceful-shutdown", "20", \
+     "--timeout-keep-alive", "75"]
