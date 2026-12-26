@@ -39,6 +39,11 @@ class EngineModel:
         mixed = sum(weight * estimates[kind] for kind, weight in self.meta["weights"].items())
         return np.clip(mixed, 0, self.clip)
 
+    def unfamiliar(self, engine: pd.DataFrame) -> bool:
+        """Whether many readings lie far outside what these sensors did in training."""
+        _, scores = self.regimes.apply(engine)
+        return bool((np.abs(scores) > 8).mean() > 0.05)
+
     def interval(self, estimate: float) -> tuple[float, float]:
         """The range that held the truth 8 times in 10 on engines the model had not seen."""
         for band in self.meta["intervals"]:
