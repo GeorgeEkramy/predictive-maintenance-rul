@@ -21,6 +21,7 @@ const KINDS: Record<Kind, string> = {
   disk: msg("Hard disk"),
   bearing: msg("Bearing"),
   log: msg("Any machine log"),
+  part: msg("Replacement planner"),
 };
 const PARTS = { inner: msg("inner race"), ball: msg("ball"), outer: msg("outer race") };
 const START = [
@@ -29,12 +30,17 @@ const START = [
   { to: "/disk", label: msg("Hard disk") },
   { to: "/bearing", label: msg("Bearing") },
   { to: "/log", label: msg("Any machine log") },
+  { to: "/parts", label: msg("Replacement planner") },
 ];
 
 /** What a check found, as a sentence. */
 function found({ kind, facts }: Check): string {
   const p = chance(facts.probability ?? 0);
   if (kind === "tool") return t("Chance of failure with this setting: {chance}", { chance: p });
+  if (kind === "part") {
+    if (facts.probability === undefined) return t("No part close to failing among {count}", { count: whole(facts.parts ?? 0) });
+    return t("Chance of failing before the next look: {chance}", { chance: p });
+  }
   if (kind === "disk") return t("Chance of failing within 30 days: {chance}", { chance: p });
   if (kind === "bearing") {
     const part = facts.part ? PARTS[facts.part as keyof typeof PARTS] : null;

@@ -1,4 +1,4 @@
-import { Activity, ChartColumn, CircleDot, Factory, HardDrive, ListChecks, LogIn, LogOut, Menu, TrendingUp, Users, Wrench } from "lucide-react";
+import { Activity, CalendarClock, ChartColumn, CircleDot, Factory, HardDrive, ListChecks, LogIn, LogOut, Menu, TrendingUp, Users, Wrench } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { seesAdmin, useAuth } from "../lib/auth";
@@ -22,6 +22,7 @@ const PAGES = [
   { to: "/disk", label: msg("Hard disk"), icon: HardDrive },
   { to: "/bearing", label: msg("Bearing"), icon: CircleDot },
   { to: "/log", label: msg("Any machine log"), icon: TrendingUp },
+  { to: "/parts", label: msg("Replacement planner"), icon: CalendarClock },
   { to: "/about", label: msg("How good is it"), icon: ChartColumn },
   { to: "/admin", label: msg("Admin"), icon: Users, adminOnly: true },
 ];

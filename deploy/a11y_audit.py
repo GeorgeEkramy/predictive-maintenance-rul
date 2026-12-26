@@ -155,6 +155,12 @@ def checks(audit: Audit, page, label: str, say: Say) -> None:
     press("Check this log")
     result("log", "Unusual behaviour was found")
 
+    open_page(audit, page, say, "Replacement planner", label)
+    press("Use the example")
+    chosen("parts.csv")
+    press("Plan replacements")
+    result("parts", "Replace each part when it reaches")
+
     open_page(audit, page, say, "Machine fleet", label)
     buttons = page.get_by_role("button", name=say("Use the example"), exact=True)
     for i, table in enumerate(("telemetry", "errors", "maintenance", "machines")):

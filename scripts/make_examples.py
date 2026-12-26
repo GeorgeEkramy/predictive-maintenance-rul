@@ -122,3 +122,10 @@ ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_
 )
 for file in sorted(out.iterdir()):
     print(file.name, file.stat().st_size)
+
+# Pump seals that wear out at around 4,000 hours; twelve are still in their pumps.
+rng = np.random.default_rng(12)
+gone = pd.DataFrame({"name": "", "age": (4000 * rng.weibull(3.0, 30)).round(), "failed": "yes"})
+fitted = [300, 650, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000, 3400, 3900]
+still = pd.DataFrame({"name": [f"Pump {i + 1}" for i in range(12)], "age": fitted, "failed": "no"})
+write("parts.csv", pd.concat([gone, still]))

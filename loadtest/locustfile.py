@@ -18,6 +18,7 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "frontend" / "public" / "exampl
 TABLES = ("telemetry", "errors", "maintenance", "machines")
 FLEET = {name: (EXAMPLES / f"{name}.csv").read_bytes() for name in TABLES}
 DISK = (EXAMPLES / "disk.txt").read_text(encoding="utf-8")
+PARTS = (EXAMPLES / "parts.csv").read_bytes()
 SESSION: dict = {}
 
 
@@ -53,6 +54,12 @@ class Client(HttpUser):
     def fleet(self):
         files = {name: (f"{name}.csv", data) for name, data in FLEET.items()}
         self.client.post("/api/v1/fleet/check", files=files, headers=SESSION["headers"])
+
+    @task(2)
+    def parts(self):
+        costs = {"planned_cost": "200", "failure_cost": "1500", "look_ahead": "500"}
+        files = {"history": ("parts.csv", PARTS)}
+        self.client.post("/api/v1/parts/check", files=files, data=costs, headers=SESSION["headers"])
 
     @task(2)
     def todo(self):

@@ -61,3 +61,13 @@ def test_the_disk_example_reads():
     report = parse((EXAMPLES / "disk.txt").read_text(encoding="utf-8"))
 
     assert report.capacity_tb == pytest.approx(4.0, abs=0.01) and report.attributes[5] == 328
+
+
+def test_the_parts_example_suggests_an_age_and_finds_pumps_that_are_due(site):
+    costs = {"planned_cost": "200", "failure_cost": "1500", "look_ahead": "500"}
+    files = {"history": upload("parts.csv")["parts"]}
+
+    result = site.post("/api/v1/parts/check", files=files, data=costs, headers=login(site)).json()
+
+    assert result["pattern"] == "wearout" and 1000 < result["replace_at"] < 3500
+    assert result["in_service"][0]["band"] == "high" and result["in_service"][-1]["band"] == "ok"
