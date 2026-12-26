@@ -109,6 +109,10 @@ check("jet engines are ranked", status == 200 and json.loads(body)["engines"][0]
 status, _, body = upload("/api/v1/logs/check", {"log": example("log.csv")}, {}, auth)
 check("a drifting log is noticed", status == 200 and json.loads(body)["periods"])
 
+reading = {"velocity": 5.2, "size": "medium", "support": "rigid"}
+status, _, body = request("POST", "/api/v1/vibration/check", reading, auth)
+check("a shaking machine is flagged", status == 200 and json.loads(body)["zone"] == "D")
+
 costs = {"planned_cost": "200", "failure_cost": "1500", "look_ahead": "500"}
 status, _, body = upload("/api/v1/parts/check", {"history": example("parts.csv")}, costs, auth)
 check("wearing parts get a replacement age", status == 200 and json.loads(body)["replace_at"])

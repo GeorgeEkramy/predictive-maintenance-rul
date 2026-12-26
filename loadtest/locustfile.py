@@ -56,6 +56,15 @@ class Client(HttpUser):
         files = {name: (f"{name}.csv", data) for name, data in FLEET.items()}
         self.client.post("/api/v1/fleet/check", files=files, headers=SESSION["headers"])
 
+    @task(3)
+    def vibration(self):
+        body = {
+            "velocity": random.uniform(0, 10),
+            "size": "medium",
+            "support": random.choice(["rigid", "flexible"]),
+        }
+        self.client.post("/api/v1/vibration/check", json=body, headers=SESSION["headers"])
+
     @task(2)
     def parts(self):
         costs = {"planned_cost": "200", "failure_cost": "1500", "look_ahead": "500"}

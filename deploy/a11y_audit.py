@@ -111,7 +111,9 @@ def open_page(audit: Audit, page, say: Say, name: str, label: str) -> None:
         menu.click()
         if name == "Machine tool":
             audit.check(page, f"{label} menu")
-    page.get_by_role("link", name=say(name), exact=True).click()
+    # The menu's link: an empty to-do list offers links with the same names.
+    menu_links = page.get_by_role("navigation", name=say("Main"))
+    menu_links.get_by_role("link", name=say(name), exact=True).click()
     page.get_by_role("heading", level=1, name=say(name)).wait_for()
     audit.check(page, f"{label} {name.lower()}")
 
@@ -160,6 +162,11 @@ def checks(audit: Audit, page, label: str, say: Say) -> None:
     chosen("log.csv")
     press("Check this log")
     result("log", "Unusual behaviour was found")
+
+    open_page(audit, page, say, "Vibration level", label)
+    press("Fill in an example")
+    press("Check this level")
+    result("vibration", "Vibration zone")
 
     open_page(audit, page, say, "Replacement planner", label)
     press("Use the example")

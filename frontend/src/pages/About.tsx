@@ -40,6 +40,12 @@ const CHECKS = [
     limit: msg("It says that something changed, not what is broken. A change of load or season can set it off."),
   },
   {
+    name: msg("Vibration level"),
+    learnt: msg("Nothing: it looks your reading up in the limits published for ISO 20816-3, and ISO 10816-1 for small machines."),
+    measured: msg("There is nothing to measure: the same reading always gives the same zone."),
+    limit: msg("A general guide, not for pumps or piston machines. A level that keeps rising matters even inside a good zone."),
+  },
+  {
     name: msg("Replacement planner"),
     learnt: msg("Nothing in advance: it fits how long parts last to the record you upload, counting those still running."),
     measured: msg("On made-up records of 400 parts with a known answer, it recovered how they wear within 12% and how long they last within 5%."),

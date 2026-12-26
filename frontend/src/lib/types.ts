@@ -25,14 +25,14 @@ export interface AuditEvent {
 }
 
 export type Severity = "ok" | "watch" | "high";
-export type Kind = "engine" | "fleet" | "tool" | "disk" | "bearing" | "log" | "part";
+export type Kind = "engine" | "fleet" | "tool" | "disk" | "bearing" | "log" | "part" | "vibration";
 
 export interface Check {
   id: number;
   kind: Kind;
   asset: string;
   severity: Severity;
-  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number; engines?: number; due?: boolean };
+  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number; engines?: number; due?: boolean; velocity?: number; zone?: "A" | "B" | "C" | "D" };
   created_by: string;
   created_at: string;
   done_at: string | null;
@@ -121,6 +121,13 @@ export interface Machine {
   risks: Record<string, number>;
   alarms: string[];
   reasons: Reason[];
+}
+
+export interface VibrationResult {
+  check_id: number;
+  zone: "A" | "B" | "C" | "D";
+  band: Severity;
+  limits: [number, number, number]; // upper edge of zones A, B and C
 }
 
 export interface PartsResult {

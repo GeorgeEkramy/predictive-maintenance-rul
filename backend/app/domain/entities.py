@@ -26,6 +26,7 @@ class Kind(StrEnum):
     BEARING = "bearing"
     LOG = "log"
     PART = "part"
+    VIBRATION = "vibration"
 
 
 @dataclass(frozen=True)
