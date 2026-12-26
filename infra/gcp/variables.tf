@@ -33,13 +33,13 @@ variable "domain" {
 
 variable "api_image" {
   type        = string
-  default     = "georgeekramy/predictive-maintenance-rul-api:1.0.0"
+  default     = "georgeekramy/predictive-maintenance-rul-api:1.1.0"
   description = "Path on ghcr.io, pulled through an Artifact Registry mirror. Pin a version or digest."
 }
 
 variable "web_image" {
   type        = string
-  default     = "georgeekramy/predictive-maintenance-rul-web:1.0.0"
+  default     = "georgeekramy/predictive-maintenance-rul-web:1.1.0"
   description = "Console image, same version as the API."
 }
 

@@ -37,13 +37,13 @@ variable "domain" {
 
 variable "api_image" {
   type        = string
-  default     = "ghcr.io/georgeekramy/predictive-maintenance-rul-api:1.0.0"
+  default     = "ghcr.io/georgeekramy/predictive-maintenance-rul-api:1.1.0"
   description = "API image. Pin a version or a @sha256 digest, never latest."
 }
 
 variable "web_image" {
   type        = string
-  default     = "ghcr.io/georgeekramy/predictive-maintenance-rul-web:1.0.0"
+  default     = "ghcr.io/georgeekramy/predictive-maintenance-rul-web:1.1.0"
   description = "Console image, same version as the API."
 }
 
