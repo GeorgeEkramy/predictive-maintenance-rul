@@ -59,7 +59,9 @@ class RefreshTokenStore(Protocol):
 
 class CheckRepository(Protocol):
     def add(self, check: Check) -> Check: ...
-    def search(self, open_only: bool, severity: Severity | None, offset: int, limit: int) -> Page[Check]:
+    def search(
+        self, open_only: bool, severity: Severity | None, offset: int, limit: int, asset: str | None = None
+    ) -> Page[Check]:
         """Open and most urgent first when ``open_only``, otherwise newest first."""
 
     def resolve(self, check_id: int, done: bool, note: str) -> Check | None:

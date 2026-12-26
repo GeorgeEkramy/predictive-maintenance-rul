@@ -1,7 +1,7 @@
 /** Is this vibration level acceptable, by the zones of the ISO standards. */
 import { type FormEvent, useState } from "react";
 import { Verdict } from "../components/Verdict";
-import { Button, Card, cx, ErrorNote, Field, PageHeader, Select } from "../components/ui";
+import { Button, Card, cx, ErrorNote, Field, PageHeader, Select, Warning } from "../components/ui";
 import { msg, t } from "../i18n";
 import { post } from "../lib/api";
 import { decimal } from "../lib/format";
@@ -74,6 +74,9 @@ export default function Vibration() {
         {result && ranges && (
           <Verdict id={result.check_id} band={result.band} label={t("Vibration zone")} value={result.zone}>
             <p className="text-base font-semibold">{t(ZONES[result.zone])}</p>
+            {result.usual !== null && (
+              <Warning>{t("This is well above the {usual} mm/s this machine used to give. Look for the cause now.", { usual: decimal(result.usual) })}</Warning>
+            )}
             <table className="w-full text-start">
               <caption className="sr-only">{t("Zones for this machine, in mm/s")}</caption>
               <thead>

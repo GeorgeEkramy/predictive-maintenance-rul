@@ -149,6 +149,20 @@ describe("the checks", () => {
     expect(screen.getByText("Your account was deleted.")).toBeInTheDocument();
   });
 
+  it("shows one machine's history and its vibration trend", async () => {
+    const reading = (id: number, velocity: number, usual?: number) => ({
+      ...CHECK, id, kind: "vibration", asset: "Fan 2", facts: { velocity, zone: "B", usual },
+    });
+    const sent = server({ "/checks": { items: [reading(2, 2.6, 1.1), reading(1, 1)], total: 2 } });
+    renderApp("/machine?name=Fan%202");
+
+    expect(await screen.findByText("Vibration 2.6 mm/s, zone B, up from 1.1")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Fan 2" })).toBeInTheDocument();
+    expect(screen.getByText("Vibration in mm/s, from the first reading to the latest: 1 to 2.6.")).toBeInTheDocument();
+    expect(sent.some((s) => s.url.includes("asset=Fan%202"))).toBe(true);
+    expect(await problems()).toEqual([]);
+  });
+
   it("names the fleet model's inputs in words", () => {
     expect(["vibration", "volt_mean24", "rotate_std72", "error3", "error3_week", "days_since_comp2", "age", "model"].map(fleetReading)).toEqual([
       "Vibration now",

@@ -222,7 +222,12 @@ def console(audit: Audit, page, base: str, label: str, say: Say, password: str) 
     page.get_by_role("button", name=say("Sign in"), exact=True).click()
     page.get_by_role("heading", level=1, name=say("To-do list")).wait_for()
     checks(audit, page, label, say)
-    for name in ("To-do list", "How good is it", "Admin"):
+    open_page(audit, page, say, "To-do list", label)
+    page.locator("main a[href^='/machine']").first.click()  # one machine's history
+    page.get_by_text(say("Everything checked about this machine, newest first.")).wait_for()
+    page.locator("main li").first.wait_for()
+    audit.check(page, f"{label} machine history")
+    for name in ("How good is it", "Admin"):
         open_page(audit, page, say, name, label)
     audit.walk_focus(page, f"{label} admin focus")
 

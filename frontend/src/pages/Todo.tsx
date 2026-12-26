@@ -9,22 +9,12 @@ import { Button, Card, Empty, ErrorNote, Field, Loading, PageHeader, Select, Sta
 import { msg, t } from "../i18n";
 import { download, get, post, remove } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { chance, dateTime, decimal, whole } from "../lib/format";
+import { dateTime, whole } from "../lib/format";
+import { found, KINDS } from "../lib/found";
 import { notify } from "../lib/notify";
-import type { Check, Kind, Severity } from "../lib/types";
+import type { Check, Severity } from "../lib/types";
 
 const PER_PAGE = 25;
-const KINDS: Record<Kind, string> = {
-  engine: msg("Jet engine"),
-  fleet: msg("Machine fleet"),
-  tool: msg("Machine tool"),
-  disk: msg("Hard disk"),
-  bearing: msg("Bearing"),
-  log: msg("Any machine log"),
-  part: msg("Replacement planner"),
-  vibration: msg("Vibration level"),
-};
-const PARTS = { inner: msg("inner race"), ball: msg("ball"), outer: msg("outer race") };
 const START = [
   { to: "/engine", label: msg("Jet engine") },
   { to: "/fleet", label: msg("Machine fleet") },
@@ -35,32 +25,6 @@ const START = [
   { to: "/log", label: msg("Any machine log") },
   { to: "/parts", label: msg("Replacement planner") },
 ];
-
-/** What a check found, as a sentence. */
-function found({ kind, facts }: Check): string {
-  const p = chance(facts.probability ?? 0);
-  if (kind === "tool") return t("Chance of failure with this setting: {chance}", { chance: p });
-  if (kind === "part") {
-    if (facts.probability === undefined) return t("No part close to failing among {count}", { count: whole(facts.parts ?? 0) });
-    if (facts.due) return t("Past the age to replace it. Chance of failing before the next look: {chance}", { chance: p });
-    return t("Chance of failing before the next look: {chance}", { chance: p });
-  }
-  if (kind === "vibration") {
-    return t("Vibration {value} mm/s, zone {zone}", { value: decimal(facts.velocity ?? 0), zone: facts.zone ?? "" });
-  }
-  if (kind === "disk") return t("Chance of failing within 30 days: {chance}", { chance: p });
-  if (kind === "bearing") {
-    const part = facts.part ? PARTS[facts.part as keyof typeof PARTS] : null;
-    return part ? t("Damage likely at the {part}: {chance}", { part: t(part), chance: p }) : t("Chance of damage: {chance}", { chance: p });
-  }
-  if (kind === "fleet") {
-    if (!facts.component) return t("No machine in trouble among {count}", { count: whole(facts.machines ?? 0) });
-    return t("Chance that component {number} fails within a day: {chance}", { number: facts.component.replace("comp", ""), chance: p });
-  }
-  if (kind === "log") return facts.periods ? t("Periods of unusual behaviour: {count}", { count: whole(facts.periods) }) : t("Behaved normally");
-  if (facts.engines) return t("No engine close to the end of its life among {count}", { count: whole(facts.engines) });
-  return t("Flights left, about {count}", { count: whole(facts.life ?? 0) });
-}
 
 function Entry({ check, changed }: { check: Check; changed: () => void }) {
   const [resolving, setResolving] = useState(false);
@@ -89,7 +53,13 @@ function Entry({ check, changed }: { check: Check; changed: () => void }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="font-semibold wrap-anywhere">
-            {check.asset ? <bdi>{check.asset}</bdi> : t(KINDS[check.kind])}
+            {check.asset ? (
+              <Link to={`/machine?name=${encodeURIComponent(check.asset)}`} className="inline-flex min-h-11 min-w-11 items-center underline">
+                <bdi>{check.asset}</bdi>
+              </Link>
+            ) : (
+              t(KINDS[check.kind])
+            )}
           </h2>
           <p className="text-sm">{found(check)}</p>
           <p className="text-xs text-ink-soft">

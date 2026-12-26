@@ -12,8 +12,10 @@ class CheckService:
     def record(self, kind: Kind, asset: str, severity: Severity, facts: dict) -> Check:
         return self._checks.add(Check(kind, asset, severity, facts, self._actor))
 
-    def search(self, open_only: bool, severity: Severity | None, offset: int, limit: int) -> Page[Check]:
-        return self._checks.search(open_only, severity, offset, limit)
+    def search(
+        self, open_only: bool, severity: Severity | None, offset: int, limit: int, asset: str | None = None
+    ) -> Page[Check]:
+        return self._checks.search(open_only, severity, offset, limit, asset)
 
     def resolve(self, check_id: int, done: bool, note: str) -> Check:
         if not (check := self._checks.resolve(check_id, done, note)):
