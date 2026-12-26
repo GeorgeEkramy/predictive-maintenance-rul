@@ -18,6 +18,24 @@ from .detect import detect
 
 ROOT = Path(__file__).resolve().parents[3]
 SECONDS_PER_ROW = 10
+GAP = 3600 // SECONDS_PER_ROW  # breaks shorter than an hour belong to the same alarm
+
+
+def warning_hours(alarm: np.ndarray, start: int) -> float | None:
+    """Hours between the alarm that led into the failure and its start; negative if it only came afterwards.
+
+    An alarm that had stopped more than an hour before is not counted: it did not warn of this failure.
+    """
+    on = np.flatnonzero(alarm)
+    before = on[on <= start]
+    if len(before) and start - before[-1] <= GAP:
+        breaks = np.flatnonzero(np.diff(before) > GAP)
+        first = before[breaks[-1] + 1] if len(breaks) else before[0]
+    elif len(after := on[on > start]):
+        first = after[0]
+    else:
+        return None
+    return round(float(start - first) * SECONDS_PER_ROW / 3600, 1)
 
 
 def evaluate(path: Path) -> dict:
@@ -27,15 +45,12 @@ def evaluate(path: Path) -> dict:
     found = detect(log, healthy)
     score, truth, alarm = found.score[healthy:], truth[healthy:], found.alarm[healthy:]
     start = int(np.argmax(truth))
-    first = np.flatnonzero(alarm)
     return {
         "file": path.stem,
         "pr_auc": round(float(average_precision_score(truth, score)), 3),
         "roc_auc": round(float(roc_auc_score(truth, score)), 3),
         "failure_alarmed": bool(alarm[truth].any()),
-        "first_alarm_hours_before_failure": round(float(start - first[0]) * SECONDS_PER_ROW / 3600, 1)
-        if len(first)
-        else None,
+        "warning_hours": warning_hours(alarm, start),
         "share_of_time_in_alarm_before_it": round(float(alarm[:start].mean()), 3),
     }
 
@@ -49,6 +64,7 @@ def main(data: Path, out: Path) -> dict:
     metrics = {
         "failures": len(rows),
         "alarmed": sum(r["failure_alarmed"] for r in rows),
+        "warned_before_it_began": sum((r["warning_hours"] or 0) > 0 for r in rows),
         "mean": mean,
         "each": rows,
     }

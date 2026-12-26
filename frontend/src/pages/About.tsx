@@ -24,7 +24,7 @@ const CHECKS = [
   {
     name: msg("Any machine log"),
     learnt: msg("Nothing in advance: it learns from the healthy part of your own file."),
-    measured: msg("On a metro train's air compressor it flagged all 6 recorded failures, 5 of them by the time they began."),
+    measured: msg("On a metro train's air compressor it flagged all 6 recorded failures. For 4, the alarm was already on when they began, having started 7 minutes to 2 hours earlier. The other 2 it noticed late, by 20 minutes and by 30 hours."),
     limit: msg("It says that something changed, not what is broken. A change of load or season can set it off."),
   },
 ];

@@ -219,7 +219,7 @@
  "On a damage size it had never seen, it told damaged from healthy at least 99 times in 100, and named the part about 2 times in 3. A second, physics-only rule flagged 35 of 36 damaged recordings and none of the healthy ones.": "对从未见过的损伤尺寸，它在 100 次中至少 99 次区分出损伤与健康，并在约三分之二的情况下指对部位。另一条纯物理规则标记出 36 段损伤记录中的 35 段，且没有误报健康记录。",
  "One test rig, with damage made on purpose. Real wear looks less clean.": "仅来自一个试验台，损伤为人为制造。真实磨损没有这么清晰。",
  "Nothing in advance: it learns from the healthy part of your own file.": "无需预先训练：从您文件的健康段学习。",
- "On a metro train's air compressor it flagged all 6 recorded failures, 5 of them by the time they began.": "在地铁列车的空压机上，它标记出全部 6 次记录故障，其中 5 次不晚于故障开始时。",
+ "On a metro train's air compressor it flagged all 6 recorded failures. For 4, the alarm was already on when they began, having started 7 minutes to 2 hours earlier. The other 2 it noticed late, by 20 minutes and by 30 hours.": "在一列地铁列车的空气压缩机上，它发现了记录的全部 6 次故障。其中 4 次在故障开始时警报已经响起，提前了 7 分钟到 2 小时。另外 2 次发现得较晚，分别晚了 20 分钟和 30 小时。",
  "It says that something changed, not what is broken. A change of load or season can set it off.": "它只能说明情况发生了变化，不能指出哪里坏了。负载或季节变化也可能触发报警。",
  "Measured results and limits. No check replaces an inspection by someone qualified.": "实测结果与局限。任何检查都不能代替专业人员的检修。",
  "Learnt from": "学习数据",
