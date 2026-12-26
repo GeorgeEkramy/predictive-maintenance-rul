@@ -10,8 +10,8 @@ Find out what is about to break, while there is still time to plan the repair.
 ![React 19](https://img.shields.io/badge/react-19-149eca)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2da44e)](LICENSE)
 
-Six machine learning checks behind one to-do list: upload a log, paste a disk report or type a machine's settings,
-and get back what is in trouble, how sure it is and what to do next. It covers the whole path: data, model
+Six machine learning checks and a replacement planner behind one to-do list: upload a log, paste a disk report or
+type a machine's settings, and get back what is in trouble, how sure it is and what to do next. It covers the whole path: data, model
 selection, a hardened API, a React app in ten languages, containers, load and security testing, and Terraform for
 AWS, Azure and Google Cloud.
 
@@ -29,6 +29,21 @@ AWS, Azure and Google Cloud.
 | Any machine log | Where it stopped behaving like itself | Any numeric CSV | All 6 failures alarmed, 4 of them before they began |
 
 Each number, how it was measured and where the model must not be trusted: [model card](docs/model-card.md).
+
+## Replace parts before they fail, without sensors
+
+Most small workshops have no sensors, but they know how long their last bearings, belts or seals lasted. Upload that
+record (age, and whether the part failed), say what a planned replacement and a failure cost, and the planner returns:
+
+- the age at which to replace, and what that saves compared with waiting;
+- which parts still in service are most likely to fail before you next look;
+- or a plain "no schedule", when the record does not show that the parts wear out.
+
+It is a Weibull fit that counts parts still running, with the age-replacement policy on top; no schedule is named
+unless 8 refits in 10 on resampled records agree on wear. On made-up records with a known answer it recovers the
+wear pattern within 12% and the life within 5%.
+
+![The example record: share still working, and cost per hour by replacement age](docs/figures/planner.png)
 
 ## Results and data
 
@@ -115,7 +130,7 @@ cp .env.example .env        # fill in the three secrets
 docker compose up --build   # then open http://localhost:8080
 ```
 
-Without Docker (Python 3.13, Node 24):
+Without Docker (Python 3.13, Node 26):
 
 ```bash
 python -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\activate
@@ -153,6 +168,7 @@ The executed [notebooks](notebooks) walk through the data and the results.
 | `POST /api/v1/disks/check` | Risk from a SMART report |
 | `POST /api/v1/bearings/check` | Damage in a vibration recording |
 | `POST /api/v1/logs/check` | Periods where a log stopped behaving like itself |
+| `POST /api/v1/parts/check` | When to replace a kind of part, and which are due |
 | `GET /api/v1/checks`, `/checks/summary`, `/checks/export.csv` | The to-do list |
 | `PATCH`, `DELETE /api/v1/checks/{id}` | Mark done, reopen, delete |
 | `/api/v1/auth/...` | Sign in, register, recover, two-step, API keys |
