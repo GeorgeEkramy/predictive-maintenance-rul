@@ -73,3 +73,41 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: "false"
+
+  images:
+    name: Image scan and DAST
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Generate throw-away secrets
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "FORESIGHT_JWT_SECRET=$(openssl rand -hex 32)"
+            echo "FORESIGHT_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+          } >> "$GITHUB_ENV"
+      - run: docker compose up --detach --build --wait --wait-timeout 240
+      - name: Scan the API image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: foresight-api
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true # nothing to upgrade to; reported by the weekly run once a fix exists
+          exit-code: "1"
+      - name: Scan the web image
+        if: success() || failure() # report every finding, not only the first
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: foresight-web
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: OWASP ZAP baseline
+        if: success() || failure()
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: http://localhost:8080
+          rules_file_name: deploy/zap-rules.tsv
+          allow_issue_writing: false
+          fail_action: true
+          artifact_name: zap-report

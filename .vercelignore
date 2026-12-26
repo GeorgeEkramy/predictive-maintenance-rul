@@ -1,0 +1,14 @@
+# Only what Dockerfile.vercel builds from is uploaded.
+/.github
+/.terraform
+**/.terraform
+**/node_modules
+**/__pycache__
+frontend/dist
+/infra
+/loadtest
+/notebooks
+/deploy
+/data
+.env
+.env.*

@@ -1,0 +1,4 @@
+# ZAP rule id, action, reason (tab separated). Only findings that were reviewed belong here.
+10027	IGNORE	Suspicious comments: words inside third-party code in the minified bundle
+10049	IGNORE	Cacheable content: hashed assets are meant to be cached; API responses are no-store
+10109	IGNORE	Modern web application: informational, the console is a single-page app

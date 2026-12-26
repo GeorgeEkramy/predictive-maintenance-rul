@@ -1,0 +1,54 @@
+name: Load test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["loadtest/**", ".github/workflows/load-test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  locust:
+    name: Load test (${{ matrix.replicas }} replicas)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        replicas: [1, 3]
+    env:
+      API_REPLICAS: ${{ matrix.replicas }}
+      # Raised so the run measures capacity, not the rate limiter.
+      EDGE_RATE: 100000r/s
+      FORESIGHT_LIMIT_DEFAULT: 1000000/minute
+      FORESIGHT_LIMIT_PREDICT: 1000000/minute
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install locust==2.48.0
+      - name: Generate throw-away secrets
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "FORESIGHT_JWT_SECRET=$(openssl rand -hex 32)"
+            echo "FORESIGHT_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+          } >> "$GITHUB_ENV"
+      - run: docker compose up --detach --build --wait --wait-timeout 240
+      - name: Load for 90 seconds
+        run: |
+          locust -f loadtest/locustfile.py --headless --users 30 --spawn-rate 10 --run-time 90s \
+            --host http://localhost:8080 --csv results --only-summary
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.replicas }} API replica(s), 30 concurrent clients, $(nproc) vCPU runner"
+            python loadtest/report.py results_stats.csv
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: load-test-${{ matrix.replicas }}-replicas
+          path: results_*.csv

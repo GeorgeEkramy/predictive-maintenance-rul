@@ -1,0 +1,15 @@
+# Send only what the images copy. Everything else, including data and secrets, stays out.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!ml
+!backend
+!artifacts
+!frontend
+!deploy
+**/__pycache__
+**/node_modules
+**/dist
+**/tests
+**/.env*
