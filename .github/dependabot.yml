@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: pip
+    versioning-strategy: increase-if-necessary # these are lower bounds: keep them as wide as works
     directory: /
     schedule:
       interval: weekly
