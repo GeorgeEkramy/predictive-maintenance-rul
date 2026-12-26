@@ -40,20 +40,17 @@ export function FileField({ label, hint, file, onFile, example }: Props) {
       </label>
       {/* The browser's own file button speaks the browser's language, so it is replaced by one that is translated. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <input
-          ref={input}
-          id={id}
-          type="file"
-          accept=".csv,.txt,text/csv,text/plain"
-          aria-describedby={`${id}-hint`}
-          onChange={(event) => onFile(event.target.files?.[0] ?? null)}
-          className="peer sr-only"
-        />
-        <label
-          htmlFor={id}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-raised peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"
-        >
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-raised has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
           <Upload aria-hidden className="size-4" /> {t("Choose a file")}
+          <input
+            ref={input}
+            id={id}
+            type="file"
+            accept=".csv,.txt,text/csv,text/plain"
+            aria-describedby={`${id}-hint`}
+            onChange={(event) => onFile(event.target.files?.[0] ?? null)}
+            className="sr-only"
+          />
         </label>
         <span role="status" className="flex min-w-0 items-center gap-2 text-sm">
           {file && <FileText aria-hidden className="size-4 shrink-0" />}
