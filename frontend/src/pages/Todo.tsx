@@ -25,6 +25,7 @@ const KINDS: Record<Kind, string> = {
 };
 const PARTS = { inner: msg("inner race"), ball: msg("ball"), outer: msg("outer race") };
 const START = [
+  { to: "/engine", label: msg("Jet engine") },
   { to: "/fleet", label: msg("Machine fleet") },
   { to: "/tool", label: msg("Machine tool") },
   { to: "/disk", label: msg("Hard disk") },
@@ -51,7 +52,8 @@ function found({ kind, facts }: Check): string {
     return t("Chance that component {number} fails within a day: {chance}", { number: facts.component.replace("comp", ""), chance: p });
   }
   if (kind === "log") return facts.periods ? t("Periods of unusual behaviour: {count}", { count: whole(facts.periods) }) : t("Behaved normally");
-  return t("Cycles of life left, about {count}", { count: whole(facts.life ?? 0) });
+  if (facts.engines) return t("No engine close to the end of its life among {count}", { count: whole(facts.engines) });
+  return t("Flights left, about {count}", { count: whole(facts.life ?? 0) });
 }
 
 function Entry({ check, changed }: { check: Check; changed: () => void }) {

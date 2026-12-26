@@ -1,5 +1,9 @@
-"""Small made-up files the web pages can be tried with."""
+"""Small files the web pages can be tried with: made up, except the engines.
 
+python scripts/make_examples.py [folder with NASA's C-MAPSS files]
+"""
+
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -120,6 +124,13 @@ ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_
     encoding="utf-8",
     newline="\n",
 )
+# Three jet engines with about 10, 60 and 120 flights left, from NASA's C-MAPSS test runs (public domain).
+if len(sys.argv) > 1:
+    data = Path(sys.argv[1])
+    runs, left = np.loadtxt(data / "test_FD001.txt"), np.loadtxt(data / "RUL_FD001.txt")
+    picks = [int(np.argmin(np.abs(left - flights))) + 1 for flights in (10, 60, 120)]
+    np.savetxt(out / "engines.txt", runs[np.isin(runs[:, 0], picks)], fmt="%.8g", newline="\n")
+
 for file in sorted(out.iterdir()):
     print(file.name, file.stat().st_size)
 

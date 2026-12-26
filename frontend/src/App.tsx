@@ -9,6 +9,7 @@ import { t, useLanguage } from "./i18n";
 
 // Pages load on demand so the first screen stays small.
 const Todo = lazy(() => import("./pages/Todo"));
+const Engine = lazy(() => import("./pages/Engine"));
 const Fleet = lazy(() => import("./pages/Fleet"));
 const Tool = lazy(() => import("./pages/Tool"));
 const Disk = lazy(() => import("./pages/Disk"));
@@ -36,6 +37,7 @@ export default function App() {
             <Route key={mode} path={mode} element={session ? <Navigate to="/" replace /> : <Login key={mode} start={mode} />} />
           ))}
           <Route path="account" element={account(<Account />)} />
+          <Route path="engine" element={account(<Engine />)} />
           <Route path="fleet" element={account(<Fleet />)} />
           <Route path="tool" element={account(<Tool />)} />
           <Route path="disk" element={account(<Disk />)} />
