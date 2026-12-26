@@ -3,10 +3,14 @@
 LABELS = {
     "air_c": "Air temperature",
     "asset": "Machine name",
+    "errors": "Error log",
     "grade": "Quality grade",
+    "machines": "Machine list",
+    "maintenance": "Maintenance log",
     "process_c": "Process temperature",
     "report": "Disk report",
     "speed_rpm": "Rotation speed",
+    "telemetry": "Sensor readings",
     "torque_nm": "Torque",
     "wear_min": "Tool wear",
     "current_password": "Current password",  # nosec B105

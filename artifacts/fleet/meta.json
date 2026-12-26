@@ -1,0 +1,53 @@
+{
+ "levels": {
+  "comp1": 0.26,
+  "comp2": 0.09,
+  "comp3": 0.03,
+  "comp4": 0.02
+ },
+ "horizon_hours": 24,
+ "metrics": {
+  "comp1": {
+   "pr_auc": 0.99,
+   "roc_auc": 1.0,
+   "by_chance": 0.004,
+   "precision": 0.976,
+   "recall": 0.99,
+   "failures_warned": 37,
+   "failures": 38
+  },
+  "comp2": {
+   "pr_auc": 1.0,
+   "roc_auc": 1.0,
+   "by_chance": 0.0077,
+   "precision": 1.0,
+   "recall": 0.986,
+   "failures_warned": 69,
+   "failures": 71
+  },
+  "comp3": {
+   "pr_auc": 1.0,
+   "roc_auc": 1.0,
+   "by_chance": 0.0029,
+   "precision": 0.922,
+   "recall": 1.0,
+   "failures_warned": 28,
+   "failures": 28
+  },
+  "comp4": {
+   "pr_auc": 0.986,
+   "roc_auc": 0.9999,
+   "by_chance": 0.0044,
+   "precision": 0.991,
+   "recall": 0.994,
+   "failures_warned": 40,
+   "failures": 40
+  }
+ },
+ "sha256": {
+  "comp1.txt.gz": "4e9245d17e18f87f37cbbaccfec85fe22c43f99a2dad7e563929799220cdaf20",
+  "comp2.txt.gz": "fbb288284de9093dfeb1bf64f06ae3f52fb774983e2b017ed3343b3b52a49202",
+  "comp3.txt.gz": "68a9aa9bff94698db69cd919325439ce1edcc29c9ca2cd424746bbfe6c396bcb",
+  "comp4.txt.gz": "53ebbc34e0015ad1438aa2bd3bb2b847cf09f86db184cff325b74cc2845d369d"
+ }
+}
