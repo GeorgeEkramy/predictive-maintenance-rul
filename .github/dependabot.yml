@@ -12,6 +12,9 @@ updates:
     groups:
       web:
         patterns: ["*"]
+    ignore:
+      - dependency-name: typescript # typescript-eslint does not support 7 yet
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -21,6 +24,6 @@ updates:
     schedule:
       interval: monthly
   - package-ecosystem: docker
-    directory: /deploy/docker
+    directories: [/, /deploy/docker]
     schedule:
       interval: weekly
