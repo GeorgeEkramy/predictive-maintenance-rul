@@ -100,7 +100,7 @@ export default function Log() {
                 onChange={(e) => setWindow(e.target.value)}
               />
             </div>
-            <Field label={t("Machine name (optional)")} maxLength={80} value={asset} onChange={(e) => setAsset(e.target.value)} />
+            <Field label={t("Machine name (optional)")} maxLength={64} value={asset} onChange={(e) => setAsset(e.target.value)} />
             {check.isError && <ErrorNote error={check.error} />}
             <Button type="submit" variant="primary" busy={check.isPending}>
               {t("Check this log")}

@@ -45,7 +45,7 @@ export default function Tool() {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <form onSubmit={submit} className="space-y-3">
-            <Field label={t("Machine name (optional)")} maxLength={80} value={values.asset} onChange={set("asset")} />
+            <Field label={t("Machine name (optional)")} maxLength={64} value={values.asset} onChange={set("asset")} />
             <div className="grid gap-3 sm:grid-cols-2">
               <Select label={t("Quality grade of the part")} value={values.grade} onChange={set("grade")}>
                 <option value="L">{t("Low")}</option>
