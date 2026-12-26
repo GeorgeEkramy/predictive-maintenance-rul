@@ -24,6 +24,7 @@ dependencies = [
     "pydantic-settings>=2.10",
     "pyjwt>=2.10",
     "python-multipart>=0.0.20",
+    "scipy>=1.16",
     "segno>=1.6",
     "sqlalchemy>=2.0.40",
     "uvicorn[standard]>=0.40",
@@ -36,7 +37,6 @@ train = [
     "pyarrow>=21",
     "pyyaml>=6.0",
     "scikit-learn>=1.7",
-    "scipy>=1.16",
     "torch>=2.9",
 ]
 dev = [
