@@ -5,6 +5,7 @@ python -m foresight_ml.disks.train --train q4.parquet q1.parquet --valid q2.parq
 
 import argparse
 import gzip
+import itertools
 from pathlib import Path
 
 import lightgbm as lgb
@@ -16,6 +17,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from .. import files
 from . import features
 from .data import HEALTHY_SHARE, load
+from .predict import corrected
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -44,6 +46,20 @@ def measure(score, failing, drives: pd.Series, thresholds: dict[str, float], unr
                 float(pd.Series(flagged[failing]).groupby(drives[failing].to_numpy()).any().mean()), 3
             ),
         }
+    return out
+
+
+def calibration(probability: np.ndarray, failing: np.ndarray) -> list[dict]:
+    """Is a shown percentage true? What was said against what happened, over all disks, not the sample."""
+    weight = np.where(failing, 1.0, 1 / HEALTHY_SHARE)  # each kept healthy row stands for this many
+    out = []
+    edges = [0, 0.001, 0.005, 0.02, 0.1, 1.01]
+    for low, high in itertools.pairwise(edges):
+        band = (probability >= low) & (probability < high)
+        if band.any():
+            said = np.average(probability[band], weights=weight[band])
+            happened = np.average(failing[band], weights=weight[band])
+            out.append({"from": low, "said": round(float(said), 5), "happened": round(float(happened), 5)})
     return out
 
 
@@ -82,6 +98,7 @@ def main(train: list[Path], valid: Path, test: Path, out: Path, settings: dict) 
         "model_at_the_rules_false_alarms": round(
             float((score >= np.quantile(score[~ty], 1 - flagged[~ty].mean()))[ty].mean()), 3
         ),
+        "calibration": calibration(corrected(score, HEALTHY_SHARE), ty),
         "rounds": booster.best_iteration,
         "quarters": {"train": [p.stem for p in train], "valid": valid.stem, "test": test.stem},
     }

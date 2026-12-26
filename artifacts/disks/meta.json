@@ -1,0 +1,75 @@
+{
+ "healthy_share": 0.005,
+ "usual": 0.0007013211670271322,
+ "thresholds": {
+  "watch": 0.23863463785273265,
+  "high": 0.8122600971329234
+ },
+ "metrics": {
+  "model": {
+   "rows": 188067,
+   "failing_rows": 23069,
+   "failed_drives": 1173,
+   "roc_auc": 0.912,
+   "pr_auc_on_sample": 0.776,
+   "watch": {
+    "failing_readings_flagged": 0.732,
+    "healthy_readings_flagged": 0.052,
+    "failed_drives_flagged_in_final_month": 0.839
+   },
+   "high": {
+    "failing_readings_flagged": 0.479,
+    "healthy_readings_flagged": 0.0093,
+    "failed_drives_flagged_in_final_month": 0.628
+   }
+  },
+  "unreadable_data_rule": {
+   "failing_readings_flagged": 0.159,
+   "healthy_readings_flagged": 0.0048
+  },
+  "rule_of_thumb": {
+   "failing_readings_flagged": 0.726,
+   "healthy_readings_flagged": 0.0859
+  },
+  "model_at_the_rules_false_alarms": 0.812,
+  "calibration": [
+   {
+    "from": 0,
+    "said": 0.0002,
+    "happened": 0.00015
+   },
+   {
+    "from": 0.001,
+    "said": 0.00202,
+    "happened": 0.00178
+   },
+   {
+    "from": 0.005,
+    "said": 0.01024,
+    "happened": 0.00902
+   },
+   {
+    "from": 0.02,
+    "said": 0.03852,
+    "happened": 0.0367
+   },
+   {
+    "from": 0.1,
+    "said": 0.18706,
+    "happened": 0.15788
+   }
+  ],
+  "rounds": 421,
+  "quarters": {
+   "train": [
+    "bb_Q4_2025",
+    "bb_Q1_2026"
+   ],
+   "valid": "bb_Q2_2026",
+   "test": "bb_Q3_2026"
+  }
+ },
+ "sha256": {
+  "trees.txt.gz": "47d0cc8b0db773fe677cd236aff2dc0e83af65ab3221d167a2fb3af0b173b7c4"
+ }
+}
