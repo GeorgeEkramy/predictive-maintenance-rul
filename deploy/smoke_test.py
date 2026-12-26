@@ -106,6 +106,10 @@ check("a knocking bearing is noticed", status == 200 and json.loads(body)["band"
 status, _, body = upload("/api/v1/logs/check", {"log": example("log.csv")}, {}, auth)
 check("a drifting log is noticed", status == 200 and json.loads(body)["periods"])
 
+costs = {"planned_cost": "200", "failure_cost": "1500", "look_ahead": "500"}
+status, _, body = upload("/api/v1/parts/check", {"history": example("parts.csv")}, costs, auth)
+check("wearing parts get a replacement age", status == 200 and json.loads(body)["replace_at"])
+
 for _ in range(20):  # spread requests over the replicas
     request("GET", "/api/v1/checks/summary", headers=auth)
 listed = json.loads(request("GET", "/api/v1/checks?limit=1", headers=auth)[2])

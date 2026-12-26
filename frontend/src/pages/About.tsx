@@ -27,6 +27,12 @@ const CHECKS = [
     measured: msg("On a metro train's air compressor it flagged all 6 recorded failures. For 4, the alarm was already on when they began, having started 7 minutes to 2 hours earlier. The other 2 it noticed late, by 20 minutes and by 30 hours."),
     limit: msg("It says that something changed, not what is broken. A change of load or season can set it off."),
   },
+  {
+    name: msg("Replacement planner"),
+    learnt: msg("Nothing in advance: it fits how long parts last to the record you upload, counting those still running."),
+    measured: msg("On made-up records of 400 parts with a known answer, it recovered how they wear within 12% and how long they last within 5%."),
+    limit: msg("It assumes new parts and old ones are alike and used the same way. With few failures the answer can move a lot."),
+  },
 ];
 
 export default function About() {

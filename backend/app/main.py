@@ -17,7 +17,7 @@ from foresight_ml import __version__
 
 from . import bootstrap
 from .api.messages import explain
-from .api.routes import account, admin, auth, bearings, checks, disks, fleet, health, logs, tools
+from .api.routes import account, admin, auth, bearings, checks, disks, fleet, health, logs, parts, tools
 from .core.config import Settings, get_settings
 from .core.errors import AppError, ConflictError, InvalidInputError, UnavailableError
 from .core.logging import configure_logging, request_id
@@ -70,7 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(ObservabilityMiddleware)
 
     _add_error_handlers(app)
-    routers = (auth, account, checks, admin, bearings, disks, fleet, logs, tools)
+    routers = (auth, account, checks, admin, bearings, disks, fleet, logs, parts, tools)
     for router in (module.router for module in routers):
         app.include_router(router, prefix="/api/v1")
     app.include_router(health.router)

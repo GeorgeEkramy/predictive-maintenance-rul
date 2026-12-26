@@ -18,15 +18,17 @@ interface Props {
   file: File | null;
   onFile: (file: File | null) => void;
   example: string;
+  onExample?: () => void; // fill in the values that go with the example
 }
 
-export function FileField({ label, hint, file, onFile, example }: Props) {
+export function FileField({ label, hint, file, onFile, example, onExample }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
 
   async function load() {
     try {
       onFile(await exampleFile(example));
+      onExample?.();
       if (input.current) input.current.value = ""; // it would otherwise still name an earlier file
     } catch (error) {
       notify({ error });

@@ -25,14 +25,14 @@ export interface AuditEvent {
 }
 
 export type Severity = "ok" | "watch" | "high";
-export type Kind = "engine" | "fleet" | "tool" | "disk" | "bearing" | "log";
+export type Kind = "engine" | "fleet" | "tool" | "disk" | "bearing" | "log" | "part";
 
 export interface Check {
   id: number;
   kind: Kind;
   asset: string;
   severity: Severity;
-  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number };
+  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number };
   created_by: string;
   created_at: string;
   done_at: string | null;
@@ -104,4 +104,20 @@ export interface Machine {
   risks: Record<string, number>;
   alarms: string[];
   reasons: Reason[];
+}
+
+export interface PartsResult {
+  failures: number;
+  running: number;
+  shape: number;
+  typical_life: number;
+  early_life: number;
+  early_life_low: number;
+  early_life_high: number;
+  pattern: "wearout" | "early" | "unclear";
+  replace_at: number | null;
+  saving: number | null;
+  in_service: { name: string; age: number; chance: number; band: Severity }[];
+  ages: number[];
+  working: number[];
 }

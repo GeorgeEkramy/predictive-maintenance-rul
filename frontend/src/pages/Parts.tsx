@@ -1,0 +1,127 @@
+/** When to replace a kind of part, learnt from your own record of how long yours lasted. */
+import { type FormEvent, useState } from "react";
+import { FileField } from "../components/FileField";
+import { SeriesChart } from "../components/SeriesChart";
+import { BandBadge, Verdict } from "../components/Verdict";
+import { Button, Card, ErrorNote, Field, PageHeader, Table } from "../components/ui";
+import { msg, t } from "../i18n";
+import { post } from "../lib/api";
+import { chance, decimal, percent, whole } from "../lib/format";
+import type { PartsResult } from "../lib/types";
+import { useCheck } from "../lib/useCheck";
+
+const WHY_NONE = {
+  early: msg("These parts fail mostly when they are new. Replacing working ones early would make things worse: check how they are fitted and their quality."),
+  unclear: msg("The record does not yet show that these parts wear out, so no schedule is suggested. It will get clearer as more failures are recorded."),
+  wearout: msg("These parts do wear out, but at these costs replacing them early would not save money: replace them when they fail."),
+};
+
+export default function Parts() {
+  const [file, setFile] = useState<File | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [values, setValues] = useState({ planned_cost: "", failure_cost: "", look_ahead: "", asset: "" });
+  const check = useCheck((body: FormData) => post<PartsResult>("/parts/check", body));
+  const result = check.data;
+  const set = (name: keyof typeof values) => (event: { target: { value: string } }) => setValues({ ...values, [name]: event.target.value });
+  const amount = (name: keyof typeof values, label: string) => (
+    <Field label={label} type="number" inputMode="decimal" step="any" min={0.000001} required value={values[name]} onChange={set(name)} />
+  );
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setMissing(!file);
+    if (!file) return;
+    const form = new FormData();
+    form.append("history", file);
+    for (const [name, value] of Object.entries(values)) if (value) form.append(name, value);
+    check.mutate(form);
+  }
+
+  return (
+    <>
+      <PageHeader title={t("Replacement planner")} subtitle={t("When should a part be replaced? Learnt from your own record of how long yours lasted. No sensors needed.")} />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Card>
+          <form onSubmit={submit} className="space-y-3">
+            <FileField
+              label={t("Record of parts")}
+              hint={t("A CSV file with one row per part: age (how long it has run), failed (yes or no) and, if you like, name. Use one unit for every age, such as hours, kilometres or cycles.")}
+              file={file}
+              onFile={(next) => (setFile(next), setMissing(false))}
+              onExample={() => setValues((old) => ({ ...old, planned_cost: "200", failure_cost: "1500", look_ahead: "500" }))}
+              example="parts.csv"
+            />
+            {missing && (
+              <p role="alert" className="text-sm font-medium text-danger">
+                {t("Choose a file first.")}
+              </p>
+            )}
+            {amount("planned_cost", t("Cost of replacing one as planned"))}
+            {amount("failure_cost", t("Cost when one fails (part, damage, lost work)"))}
+            {amount("look_ahead", t("How far ahead to look, in the unit of your ages"))}
+            <Field label={t("Kind of part (optional)")} maxLength={64} value={values.asset} onChange={set("asset")} />
+            {check.isError && <ErrorNote error={check.error} />}
+            <Button type="submit" variant="primary" busy={check.isPending}>
+              {t("Plan replacements")}
+            </Button>
+          </form>
+        </Card>
+        {result && (
+          <Verdict
+            id={check.submittedAt}
+            band={result.in_service[0]?.band ?? "ok"}
+            label={result.replace_at === null ? t("Replacement schedule") : t("Replace each part when it reaches")}
+            value={result.replace_at === null ? t("None suggested") : decimal(result.replace_at, 1)}
+          >
+            <p>
+              {result.saving === null
+                ? t(WHY_NONE[result.pattern])
+                : t("Compared with waiting for each one to fail, this saves about {share} of the cost of keeping them running.", { share: percent(result.saving) })}
+            </p>
+            <Table caption={t("What the record says")} head={[t("Measure"), t("Value")]}>
+              {[
+                [t("Failures recorded"), whole(result.failures)],
+                [t("Parts still running"), whole(result.running)],
+                [t("Half have failed by"), decimal(result.typical_life, 1)],
+                [t("One in ten has failed by"), decimal(result.early_life, 1)],
+                [t("That age is likely between"), `${decimal(result.early_life_low, 1)} – ${decimal(result.early_life_high, 1)}`],
+              ].map(([name, value]) => (
+                <tr key={name}>
+                  <td>{name}</td>
+                  <td className="font-mono">
+                    <bdi>{value}</bdi>
+                  </td>
+                </tr>
+              ))}
+            </Table>
+            <SeriesChart
+              x={result.ages}
+              y={result.working.map((share) => Math.round(share * 1000) / 10)}
+              xLabel={t("Age")}
+              summary={t("Share of parts still working, in percent, by age.")}
+              marks={result.replace_at === null ? [] : [{ x: result.replace_at, label: t("Replace") }]}
+            />
+            {result.in_service.length === 0 ? (
+              <p>{t("No part in the record is still running.")}</p>
+            ) : (
+              <Table caption={t("Parts still running, most at risk first")} head={[t("Part"), t("Age"), t("Chance of failing before the next look"), t("Status")]}>
+                {result.in_service.map((part, row) => (
+                  <tr key={row}>
+                    <td className="wrap-anywhere">
+                      <bdi>{part.name}</bdi>
+                    </td>
+                    <td className="font-mono">{decimal(part.age, 1)}</td>
+                    <td className="font-mono">{chance(part.chance)}</td>
+                    <td>
+                      <BandBadge band={part.band} />
+                    </td>
+                  </tr>
+                ))}
+              </Table>
+            )}
+          </Verdict>
+        )}
+      </div>
+    </>
+  );
+}

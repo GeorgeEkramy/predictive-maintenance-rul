@@ -3,6 +3,10 @@
 LABELS = {
     "air_c": "Air temperature",
     "asset": "Machine name",
+    "failure_cost": "Cost when one fails",
+    "history": "Record of parts",
+    "look_ahead": "How far ahead to look",
+    "planned_cost": "Cost of replacing one as planned",
     "ball_mm": "Ball diameter",
     "balls": "Number of balls",
     "bearing": "Bearing",

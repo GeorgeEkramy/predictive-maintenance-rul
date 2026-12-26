@@ -25,6 +25,7 @@ class Kind(StrEnum):
     DISK = "disk"
     BEARING = "bearing"
     LOG = "log"
+    PART = "part"
 
 
 @dataclass(frozen=True)
