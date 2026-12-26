@@ -40,7 +40,7 @@ function Row({ machine }: { machine: Machine }) {
       {machine.band !== "ok" && machine.reasons.length > 0 && (
         <p className="mt-1 text-sm">
           {t("Speaks for it:")}{" "}
-          {machine.reasons.map((r) => `${fleetReading(r.feature)}${r.value === null ? "" : ` ${decimal(r.value, 1)}`}`).join(" · ")}
+          {machine.reasons.map((r) => `${fleetReading(r.feature)}${r.value === null ? "" : `: ${decimal(r.value, 1)}`}`).join(" · ")}
         </p>
       )}
     </li>

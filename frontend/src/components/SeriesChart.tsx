@@ -8,7 +8,7 @@ interface Props {
   summary: string;
   xLabel: string;
   level?: { value: number; label: string };
-  marks?: { x: number; label: string }[];
+  marks?: { x: number; label?: string }[];
 }
 
 export function SeriesChart({ x, y, summary, xLabel, level, marks = [] }: Props) {
@@ -26,10 +26,18 @@ export function SeriesChart({ x, y, summary, xLabel, level, marks = [] }: Props)
               formatter={(v) => [decimal(Number(v), 4), ""]}
               labelFormatter={(v) => `${xLabel}: ${decimal(Number(v), 1)}`}
               separator=""
+              itemStyle={{ color: "var(--ink)" }}
               contentStyle={{ background: "var(--surface)", borderColor: "var(--line)", borderRadius: 8 }}
             />
             {marks.map((mark) => (
-              <ReferenceLine key={mark.label} x={mark.x} stroke="var(--series-mark)" strokeDasharray="4 4" label={{ value: mark.label, fill: "var(--ink)", fontSize: 12, position: "top" }} />
+              <ReferenceLine
+                key={mark.x}
+                x={mark.x}
+                stroke="var(--series-mark)"
+                strokeDasharray="4 4"
+                strokeWidth={mark.label ? 2 : 1}
+                label={mark.label ? { value: mark.label, fill: "var(--ink)", fontSize: 12, position: "top" } : undefined}
+              />
             ))}
             {level && <ReferenceLine y={level.value} stroke="var(--series-mark)" strokeDasharray="4 4" ifOverflow="extendDomain" />}
             <Line dataKey="value" stroke="var(--series-line)" strokeWidth={2} dot={false} isAnimationActive={false} />

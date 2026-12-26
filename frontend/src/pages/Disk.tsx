@@ -1,8 +1,8 @@
 /** Will this hard disk fail soon, from the report its own tools print. */
 import { type FormEvent, useId, useState } from "react";
 import { Verdict } from "../components/Verdict";
-import { Button, Card, ErrorNote, Field, PageHeader, Table } from "../components/ui";
-import { t } from "../i18n";
+import { Button, Card, ErrorNote, Field, PageHeader } from "../components/ui";
+import { msg, t } from "../i18n";
 import { post } from "../lib/api";
 import { chance, decimal } from "../lib/format";
 import { notify } from "../lib/notify";
@@ -10,6 +10,12 @@ import { diskReading } from "../lib/reasons";
 import type { DiskResult } from "../lib/types";
 import { useCheck } from "../lib/useCheck";
 import { exampleFile } from "../components/FileField";
+
+const ADVICE = {
+  high: msg("Copy your files to another disk now and plan to replace this one."),
+  watch: msg("Back up your files soon, and check this disk again in a few weeks."),
+  ok: msg("Disks can fail without warning: keep a copy of your files anyway."),
+};
 
 export default function Disk() {
   const id = useId();
@@ -81,21 +87,22 @@ export default function Disk() {
         {result && (
           <Verdict id={result.check_id} band={result.band} label={t("Chance of failing within 30 days")} value={chance(result.probability)}>
             <p>{t("A disk picked at random: {chance}.", { chance: chance(result.usual) })}</p>
-            {result.band !== "ok" && <p className="font-semibold">{t("Copy your files to another disk now.")}</p>}
-            {result.band === "ok" && <p>{t("Disks can fail without warning: keep a copy of your files anyway.")}</p>}
+            <p className="font-semibold">{t(ADVICE[result.band])}</p>
             <p className="text-ink-soft">
               <bdi>{result.model}</bdi>
               {result.capacity_tb !== null && <> · {t("{size} TB", { size: decimal(result.capacity_tb, 1) })}</>}
             </p>
-            <Table caption={t("What the answer rests on")} head={[t("Reading"), t("Value"), t("Effect")]}>
+            <h3 className="font-semibold">{t("What the answer rests on")}</h3>
+            <ul className="divide-y divide-line">
               {result.reasons.map((reason) => (
-                <tr key={reason.feature}>
-                  <td>{diskReading(reason.feature)}</td>
-                  <td className="font-mono">{reason.value === null ? t("Not reported") : decimal(reason.value)}</td>
-                  <td>{reason.push > 0 ? t("Raises the risk") : t("Lowers the risk")}</td>
-                </tr>
+                <li key={reason.feature} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+                  <span>
+                    {diskReading(reason.feature)}: <span className="font-mono font-semibold">{reason.value === null ? t("Not reported") : decimal(reason.value)}</span>
+                  </span>
+                  <span className="text-ink-soft">{reason.push > 0 ? t("Raises the risk") : t("Lowers the risk")}</span>
+                </li>
               ))}
-            </Table>
+            </ul>
           </Verdict>
         )}
       </div>

@@ -24,7 +24,7 @@ function Periods({ periods }: { periods: AlarmPeriod[] }) {
             <bdi>{when(period.end, period.end_at)}</bdi>
           </td>
           <td>
-            {period.channels.map((channel) => (
+            {period.channels.filter((channel) => channel.share >= 0.01).map((channel) => (
               <span key={channel.name} className="block">
                 <bdi className="wrap-anywhere">{channel.name}</bdi> {percent(channel.share)}
               </span>

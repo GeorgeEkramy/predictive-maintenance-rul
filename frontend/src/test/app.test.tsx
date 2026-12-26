@@ -135,10 +135,13 @@ describe("the checks", () => {
   });
 
   it("names the fleet model's inputs in words", () => {
-    expect(["volt_mean24", "error3_week", "days_since_comp2", "age", "model"].map(fleetReading)).toEqual([
-      "Voltage",
-      "Errors of type 3",
-      "Time since component 2 was replaced",
+    expect(["vibration", "volt_mean24", "rotate_std72", "error3", "error3_week", "days_since_comp2", "age", "model"].map(fleetReading)).toEqual([
+      "Vibration now",
+      "Voltage, average of the last 24 hours",
+      "Rotation speed, swing over the last 72 hours",
+      "Errors of type 3 in the last day",
+      "Errors of type 3 in the last week",
+      "Days since component 2 was replaced",
       "Machine age",
       "Machine model",
     ]);

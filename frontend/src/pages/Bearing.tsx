@@ -100,7 +100,7 @@ export default function Bearing() {
               y={result.spectrum}
               xLabel="Hz"
               summary={t("How strongly knocks repeat, by times per second. A damaged part stands out as a peak at its dashed line and at multiples of it.")}
-              marks={(Object.keys(PARTS) as (keyof typeof PARTS)[]).map((part) => ({ x: result.marks[part], label: t(PARTS[part]) }))}
+              marks={(Object.keys(PARTS) as (keyof typeof PARTS)[]).map((part) => ({ x: result.marks[part], label: part === result.part ? t(PARTS[part]) : undefined }))}
             />
             <Table caption={t("Where each fault would show")} head={[t("Part"), "Hz"]}>
               {(Object.keys(PARTS) as (keyof typeof PARTS)[]).map((part) => (

@@ -32,10 +32,19 @@ const SENSORS: Record<string, string> = {
 /** The fleet model's inputs are a sensor, an error or a component, followed by how it was summed up. */
 export function fleetReading(feature: string): string {
   const replaced = /^days_since_comp(\d+)$/.exec(feature);
-  if (replaced) return t("Time since component {number} was replaced", { number: replaced[1]! });
-  const [first = feature] = feature.split("_");
-  const error = /^error(\d+)$/.exec(first);
-  if (error) return t("Errors of type {number}", { number: error[1]! });
-  if (SENSORS[first]) return t(SENSORS[first]);
-  return feature === "model" ? t("Machine model") : feature;
+  if (replaced) return t("Days since component {number} was replaced", { number: replaced[1]! });
+  const error = /^error(\d+)(_week)?$/.exec(feature);
+  if (error) {
+    const number = error[1]!;
+    return error[2] ? t("Errors of type {number} in the last week", { number }) : t("Errors of type {number} in the last day", { number });
+  }
+  const [first = feature, summary = ""] = feature.split("_");
+  const known = SENSORS[first];
+  if (!known) return feature === "model" ? t("Machine model") : feature;
+  const sensor = t(known);
+  if (first === "age") return sensor;
+  const hours = summary.replace(/\D/g, "");
+  if (summary.startsWith("mean")) return t("{sensor}, average of the last {hours} hours", { sensor, hours });
+  if (summary.startsWith("std")) return t("{sensor}, swing over the last {hours} hours", { sensor, hours });
+  return t("{sensor} now", { sensor });
 }
