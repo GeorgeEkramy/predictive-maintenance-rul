@@ -4,6 +4,12 @@ import { msg, t } from "../i18n";
 
 const CHECKS = [
   {
+    name: msg("Jet engine"),
+    learnt: msg("709 simulated turbofan engines, each recorded until it failed (NASA C-MAPSS)."),
+    measured: msg("On 707 engines it had not seen, its typical error was about 10 flights within the last 125. The range it showed held the true figure 73 times in 100."),
+    limit: msg("The engines are simulated, under conditions the model knows. It cannot see further ahead than 125 flights: beyond that it only says at least that many."),
+  },
+  {
     name: msg("Machine fleet"),
     learnt: msg("A simulated fleet of 100 machines over one year (Microsoft Azure predictive maintenance data)."),
     measured: msg("On the months it had not seen, it warned before 174 of 177 component failures, a day or less ahead."),

@@ -77,7 +77,7 @@ export default function Engine() {
                   </div>
                   <p className="text-lg font-semibold">{left(engine, result.clip)}</p>
                   <p className="text-sm text-ink-soft">
-                    {t("8 times in 10 the truth is between {low} and {high}. Flown so far: {cycles}.", {
+                    {t("Most likely between {low} and {high}. Flown so far: {cycles}.", {
                       low: whole(engine.low),
                       high: whole(engine.high),
                       cycles: whole(engine.cycles),
