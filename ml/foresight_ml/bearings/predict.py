@@ -22,7 +22,8 @@ def damaged_chance(model: lgb.Booster, x: np.ndarray) -> np.ndarray:
 @dataclass(frozen=True)
 class BearingResult:
     probability: float  # of damage
-    part: str | None  # only when damaged
+    part: str | None  # only when damaged or knocking
+    knocks: bool  # impacts repeat at a fault rate, whatever the model says
     shape: dict[str, float]  # rms, peak, crest, kurtosis and so on
     marks: dict[str, float]  # each part's fault frequency in Hz
     spectrum_hz: list[float]  # envelope spectrum, thinned for drawing
@@ -43,12 +44,13 @@ class BearingModel:
         rows = np.array([features.vector(w, rpm, bearing) for w in features.windows(signal)])
         probability = float(np.median(damaged_chance(self.trees, rows)))
         strength = [float(np.median(rows[:, features.peak_column(p)])) for p in PARTS]
-        part = PARTS[int(np.argmax(strength))] if probability >= 0.5 else None
+        knocks = max(strength) >= features.KNOCKS
+        part = PARTS[int(np.argmax(strength))] if probability >= 0.5 or knocks else None
         marks = {p: order * rpm / 60 for p, order in bearing.orders().items() if p in PARTS}
         hz, level = features.envelope_spectrum(signal)
         keep = hz <= max(marks.values()) * 3.5  # three harmonics of the fastest fault
         hz, level = thin(hz[keep], level[keep])
-        return BearingResult(probability, part, features.shape(signal), marks, hz, level)
+        return BearingResult(probability, part, knocks, features.shape(signal), marks, hz, level)
 
 
 def thin(hz: np.ndarray, level: np.ndarray) -> tuple[list[float], list[float]]:

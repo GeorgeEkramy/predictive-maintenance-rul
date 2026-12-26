@@ -90,6 +90,11 @@ def vector(x: np.ndarray, rpm: float, bearing: Bearing) -> list[float]:
     return [*spiky, *(v for name in FAULTS for v in peaks[name]), *(bands / (bands.sum() + 1e-12))]
 
 
+# Physics alone: a first harmonic this far above the floor (log ratio) means knocks repeating at a fault rate.
+# Healthy rig recordings and plain noise with tones stay below 1.3.
+KNOCKS = 2.0
+
+
 def peak_column(part: str) -> int:
     """Where `vector` puts the first harmonic of this part's fault frequency."""
     return 4 + 3 * FAULTS.index(part)

@@ -17,7 +17,13 @@
     "faulty_or_not": 1.0,
     "which_part": 0.698
    }
-  ]
+  ],
+  "knock_rule": {
+   "damaged_flagged": 35,
+   "damaged": 36,
+   "healthy_flagged": 0,
+   "healthy": 4
+  }
  },
  "sha256": {
   "trees.txt.gz": "99ec19ff5cb7d92acf2bac8436995e5210d46c4b4ff4d216b7a02cff05d80073"

@@ -64,6 +64,22 @@ def held_out(x, y, size, load, params: dict, rounds: int) -> list[dict]:
     return out
 
 
+def knock_rule(x, y, size, load) -> dict:
+    """How many whole recordings the physics rule alone would flag."""
+    columns = [features.peak_column(part) for part in cwru.CLASSES[1:]]
+    flagged = {True: [], False: []}  # by damaged or not
+    for key in sorted(set(zip(y, size, load, strict=True))):
+        recording = (y == key[0]) & (size == key[1]) & (load == key[2])
+        strength = np.median(x[recording][:, columns], axis=0).max()
+        flagged[bool(key[0])].append(strength >= features.KNOCKS)
+    return {
+        "damaged_flagged": int(sum(flagged[True])),
+        "damaged": len(flagged[True]),
+        "healthy_flagged": int(sum(flagged[False])),
+        "healthy": len(flagged[False]),
+    }
+
+
 def location(x: np.ndarray) -> np.ndarray:
     """The class of the part whose fault frequency stands out most."""
     columns = [features.peak_column(part) for part in cwru.CLASSES[1:]]
@@ -73,7 +89,11 @@ def location(x: np.ndarray) -> np.ndarray:
 def main(data: Path, out: Path, settings: dict) -> dict:
     x, y, size, load = table(data)
     params, rounds = settings["trees"], settings["rounds"]
-    metrics = {"windows": len(y), "held_out_fault_size": held_out(x, y, size, load, params, rounds)}
+    metrics = {
+        "windows": len(y),
+        "held_out_fault_size": held_out(x, y, size, load, params, rounds),
+        "knock_rule": knock_rule(x, y, size, load),
+    }
     out.mkdir(parents=True, exist_ok=True)
     text = fit(params, rounds, x, y).model_to_string()
     (out / "trees.txt.gz").write_bytes(gzip.compress(text.encode(), mtime=0))

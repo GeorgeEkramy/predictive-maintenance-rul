@@ -67,3 +67,11 @@ def test_thinning_keeps_the_peak():
     level[1234] = 7
 
     assert max(predict.thin(hz, level)[1]) == 7
+
+
+def test_knocks_are_noticed_by_physics_alone():
+    def strongest(signal):
+        rows = [features.vector(w, RPM, BEARING) for w in features.windows(signal)]
+        return max(np.median([r[features.peak_column(p)] for r in rows]) for p in predict.PARTS)
+
+    assert strongest(vibration("outer", seed=3)) >= features.KNOCKS > strongest(vibration(None, seed=3))

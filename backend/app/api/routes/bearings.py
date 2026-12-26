@@ -25,6 +25,7 @@ class BearingResult(BaseModel):
     probability: float  # of damage
     band: Severity
     part: str | None
+    knocks: bool  # physics sees impacts repeating, even where the model does not call damage
     shape: dict[str, float]
     marks: dict[str, float]  # each part's fault frequency, Hz
     spectrum_hz: list[float]
@@ -65,13 +66,10 @@ def check(
     if not samples.std() > 0:
         raise InvalidInputError("The recording never changes. Check the sensor and record again.")
     found = model.assess(samples, rate, rpm, shape)
-    band = (
-        Severity.OK
-        if found.probability < 0.5
-        else Severity.HIGH
-        if found.probability >= SURE
-        else Severity.WATCH
-    )
+    if found.probability >= SURE:
+        band = Severity.HIGH
+    else:
+        band = Severity.WATCH if found.probability >= 0.5 or found.knocks else Severity.OK
     facts = {"probability": found.probability, "part": found.part}
     saved = checks.record(Kind.BEARING, asset, band, facts)
     return BearingResult(
@@ -79,6 +77,7 @@ def check(
         probability=found.probability,
         band=band,
         part=found.part,
+        knocks=found.knocks,
         shape=found.shape,
         marks=found.marks,
         spectrum_hz=found.spectrum_hz,
