@@ -157,13 +157,23 @@ export async function get<T>(path: string): Promise<T> {
   return read<T>(await authorised(path));
 }
 
+const PACK_FROM = 3_000_000; // bytes of files
+
+/** Large uploads travel compressed: some hosts refuse requests over 4.5 MB, and logs shrink to under half. */
+async function upload(form: FormData): Promise<RequestInit> {
+  let size = 0;
+  for (const value of form.values()) if (value instanceof Blob) size += value.size;
+  if (size < PACK_FROM || typeof CompressionStream === "undefined") return { body: form };
+  const plain = new Response(form);
+  return {
+    body: await new Response(plain.body!.pipeThrough(new CompressionStream("gzip"))).blob(),
+    headers: { "Content-Type": plain.headers.get("Content-Type")!, "Content-Encoding": "gzip" },
+  };
+}
+
 export async function post<T>(path: string, body: unknown, method: "POST" | "PATCH" = "POST"): Promise<T> {
-  const isForm = body instanceof FormData;
-  const response = await authorised(path, {
-    method,
-    headers: isForm ? undefined : { "Content-Type": "application/json" },
-    body: isForm ? body : JSON.stringify(body),
-  });
+  const sent = body instanceof FormData ? await upload(body) : { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } };
+  const response = await authorised(path, { method, ...sent });
   if (response.status === 204) return undefined as T; // done, with nothing to say
   return read<T>(response);
 }

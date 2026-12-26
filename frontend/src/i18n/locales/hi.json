@@ -182,6 +182,7 @@
  "The recording never changes. Check the sensor and record again.": "रिकॉर्डिंग कभी बदलती नहीं। सेंसर जाँचें और फिर रिकॉर्ड करें।",
  "The request could not be completed.": "अनुरोध पूरा नहीं हो सका।",
  "The request could not be read. Reload the page and try again.": "अनुरोध पढ़ा नहीं जा सका। पेज फिर से लोड करें और कोशिश करें।",
+ "The upload could not be read. Please try again.": "अपलोड पढ़ा नहीं जा सका। कृपया फिर कोशिश करें।",
  "The username or password is not correct.": "उपयोगकर्ता नाम या पासवर्ड सही नहीं है।",
  "The username or recovery code is not correct.": "उपयोगकर्ता नाम या रिकवरी कोड सही नहीं है।",
  "There are too many engines. The most is {limit}.": "इंजन बहुत अधिक हैं। अधिकतम {limit}।",

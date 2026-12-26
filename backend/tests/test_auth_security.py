@@ -1,6 +1,7 @@
 """Attack scenarios against authentication and the HTTP layer (OWASP Top 10)."""
 
 import base64
+import gzip
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -177,3 +178,31 @@ def test_security_events_are_audited(client, admin):
     client.post(LOGIN, json={"username": "admin", "password": "wrong-password-here"})
     actions = {e["action"] for e in client.get("/api/v1/audit", headers=admin).json()}
     assert {"login", "login_failed"} <= actions
+
+
+def send_packed(client, body: bytes, encoding="gzip"):
+    headers = {"Content-Type": "application/json", "Content-Encoding": encoding}
+    return client.post(LOGIN, content=body, headers=headers)
+
+
+def test_a_compressed_body_is_read(client):
+    body = json.dumps({"username": "admin", "password": ADMIN_PASSWORD}).encode()
+
+    assert send_packed(client, gzip.compress(body)).status_code == 200
+
+
+def test_a_small_body_that_unpacks_to_a_huge_one_is_refused(client):
+    bomb = gzip.compress(b" " * 100_000_000)
+    assert len(bomb) < 200_000
+
+    assert send_packed(client, bomb).status_code == 413
+
+
+@pytest.mark.parametrize(
+    ("body", "encoding"),
+    [(b"not gzip", "gzip"), (gzip.compress(b"{}")[:-4], "gzip"), (b"{}", "br")],
+)
+def test_a_body_that_cannot_be_unpacked_is_explained(client, body, encoding):
+    response = send_packed(client, body, encoding)
+
+    assert response.status_code == 400 and "could not be read" in response.json()["message"]
