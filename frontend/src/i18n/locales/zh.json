@@ -430,6 +430,7 @@
  "Chance of failing before the next look": "下次检查前失效的概率",
  "Chance of failure with this setting: {chance}": "该参数下的故障概率：{chance}",
  "No part close to failing among {count}": "{count} 个部件中没有接近失效的",
+ "Past the age to replace it. Chance of failing before the next look: {chance}": "已超过应更换的使用寿命。下次检查前发生故障的概率：{chance}",
  "Chance of failing before the next look: {chance}": "下次检查前失效的概率：{chance}",
  "Chance of failing within 30 days: {chance}": "30 天内故障概率：{chance}",
  "Damage likely at the {part}: {chance}": "{part}可能损伤：{chance}",

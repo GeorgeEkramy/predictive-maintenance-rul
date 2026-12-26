@@ -430,6 +430,7 @@
  "Chance of failing before the next look": "احتمال التعطل قبل الفحص التالي",
  "Chance of failure with this setting: {chance}": "احتمال العطل بهذا الضبط: {chance}",
  "No part close to failing among {count}": "لا توجد قطعة قريبة من التعطل من بين {count}",
+ "Past the age to replace it. Chance of failing before the next look: {chance}": "تجاوزت عمر الاستبدال. احتمال العطل قبل الفحص القادم: {chance}",
  "Chance of failing before the next look: {chance}": "احتمال التعطل قبل الفحص التالي: {chance}",
  "Chance of failing within 30 days: {chance}": "احتمال التعطل خلال 30 يوماً: {chance}",
  "Damage likely at the {part}: {chance}": "تلف مرجّح في {part}: {chance}",
