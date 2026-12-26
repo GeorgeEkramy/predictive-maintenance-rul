@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { MemoryRouter } from "react-router";
@@ -144,7 +144,9 @@ describe("the checks", () => {
     await user.type(screen.getAllByLabelText("Current password").at(-1)!, "a-long-enough-password");
     await user.click(screen.getByLabelText("I understand this cannot be undone"));
     await user.click(screen.getByRole("button", { name: "Delete my account" }));
-    expect(await screen.findByText("Your account was deleted.")).toBeInTheDocument();
+    // The form shows before the address changes, and a new page clears messages: look only after both.
+    await waitFor(() => expect(document.title).toBe("Sign in · Foresight"));
+    expect(screen.getByText("Your account was deleted.")).toBeInTheDocument();
   });
 
   it("names the fleet model's inputs in words", () => {
