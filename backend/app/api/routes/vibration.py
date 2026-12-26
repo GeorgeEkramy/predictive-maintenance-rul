@@ -1,9 +1,11 @@
 """Is this vibration level acceptable: the zones of ISO 20816-3, and of ISO 10816-1 for small machines.
 
 A standard's table, not a model. The figures are the ones published for these standards; check them against a
-licensed copy before accepting or stopping a machine on them.
+licensed copy before accepting or stopping a machine on them. A level that has climbed well above the
+machine's own earlier readings is pointed out even inside a good zone.
 """
 
+from statistics import median
 from typing import Literal
 
 from fastapi import APIRouter
@@ -26,6 +28,9 @@ LIMITS = {
     ("large", "flexible"): (3.5, 7.1, 11.0),
 }
 BANDS = {"A": Severity.OK, "B": Severity.OK, "C": Severity.WATCH, "D": Severity.HIGH}
+# A common rule of thumb: a step of more than a quarter of the B/C boundary is worth looking into.
+RISE = 0.25
+EARLIER = 10  # readings that say what is usual for this machine
 
 
 class VibrationReading(Strict):
@@ -40,11 +45,28 @@ class VibrationResult(BaseModel):
     zone: Literal["A", "B", "C", "D"]
     band: Severity
     limits: tuple[float, float, float]
+    usual: float | None  # set when this reading is well above what the machine used to give
+
+
+def _usual(checks, asset: str) -> float | None:
+    if not asset:
+        return None
+    history = checks.search(False, None, 0, 100, asset).items  # newest first
+    earlier = [c.facts["velocity"] for c in history if c.kind is Kind.VIBRATION][:EARLIER]
+    return round(median(earlier), 2) if earlier else None
 
 
 @router.post("/check", openapi_extra=MACHINE, dependencies=[user_limit("limit_predict")])
 def check(body: VibrationReading, checks: Checks) -> VibrationResult:
     limits = LIMITS[body.size, body.support]
     zone = "ABCD"[sum(body.velocity > edge for edge in limits)]  # on an edge counts as the lower zone
-    saved = checks.record(Kind.VIBRATION, body.asset, BANDS[zone], {"velocity": body.velocity, "zone": zone})
-    return VibrationResult(check_id=saved.id, zone=zone, band=BANDS[zone], limits=limits)
+    band, facts = BANDS[zone], {"velocity": body.velocity, "zone": zone}
+    usual = _usual(checks, body.asset)
+    risen = usual is not None and body.velocity - usual > RISE * limits[1]
+    if risen:
+        facts["usual"] = usual
+        band = Severity.WATCH if band is Severity.OK else band
+    saved = checks.record(Kind.VIBRATION, body.asset, band, facts)
+    return VibrationResult(
+        check_id=saved.id, zone=zone, band=band, limits=limits, usual=usual if risen else None
+    )

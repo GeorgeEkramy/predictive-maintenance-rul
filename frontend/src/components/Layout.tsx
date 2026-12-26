@@ -13,6 +13,7 @@ const OTHER_TITLES: Record<string, string> = {
   "/register": msg("Create account"),
   "/reset": msg("Reset your password"),
   "/account": msg("My account"),
+  "/machine": msg("Machine history"),
 };
 
 const PAGES = [

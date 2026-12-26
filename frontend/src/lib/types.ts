@@ -32,7 +32,7 @@ export interface Check {
   kind: Kind;
   asset: string;
   severity: Severity;
-  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number; engines?: number; due?: boolean; velocity?: number; zone?: "A" | "B" | "C" | "D" };
+  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number; engines?: number; due?: boolean; velocity?: number; zone?: "A" | "B" | "C" | "D"; usual?: number };
   created_by: string;
   created_at: string;
   done_at: string | null;
@@ -128,6 +128,7 @@ export interface VibrationResult {
   zone: "A" | "B" | "C" | "D";
   band: Severity;
   limits: [number, number, number]; // upper edge of zones A, B and C
+  usual: number | null; // set when this reading is well above what the machine used to give
 }
 
 export interface PartsResult {

@@ -21,8 +21,10 @@ def history(
     severity: Severity | None = None,
     offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    asset: Annotated[str | None, Query(min_length=1, max_length=80)] = None,
 ) -> CheckPage:
-    page = checks.search(open_only, severity, offset, limit)
+    """``asset`` gives one machine's history."""
+    page = checks.search(open_only, severity, offset, limit, asset)
     return CheckPage(items=[CheckResponse.model_validate(c) for c in page.items], total=page.total)
 
 

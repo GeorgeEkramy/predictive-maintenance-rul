@@ -240,8 +240,10 @@ class SqlCheckRepository:
         self._session.commit()
         return _check(row)
 
-    def search(self, open_only, severity, offset, limit):
+    def search(self, open_only, severity, offset, limit, asset=None):
         query = self._mine(select(CheckRow))
+        if asset is not None:
+            query = query.where(CheckRow.asset == asset[:64])  # names are stored cut to this
         if severity:
             query = query.where(CheckRow.severity == severity.value)
         order = [CheckRow.id.desc()]
