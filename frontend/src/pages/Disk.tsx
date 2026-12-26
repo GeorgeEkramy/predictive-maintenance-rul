@@ -74,7 +74,7 @@ export default function Disk() {
                 className="w-full rounded-lg border border-line bg-surface p-3 font-mono text-xs"
               />
             </div>
-            <Field label={t("Disk name (optional)")} maxLength={80} value={asset} onChange={(e) => setAsset(e.target.value)} />
+            <Field label={t("Disk name (optional)")} maxLength={64} value={asset} onChange={(e) => setAsset(e.target.value)} />
             {check.isError && <ErrorNote error={check.error} />}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" variant="primary" busy={check.isPending}>

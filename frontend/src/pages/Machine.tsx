@@ -1,6 +1,7 @@
 /** Everything that was ever checked about one machine, and how its vibration has moved. */
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
+import { MachineLabel } from "../components/MachineLabel";
 import { SeriesChart } from "../components/SeriesChart";
 import { BandBadge } from "../components/Verdict";
 import { Card, Empty, ErrorNote, Loading, PageHeader } from "../components/ui";
@@ -76,6 +77,7 @@ export default function Machine() {
             </ul>
           </Card>
         )}
+        {items.length > 0 && <MachineLabel name={name} />}
       </div>
     </>
   );

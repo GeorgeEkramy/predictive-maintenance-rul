@@ -52,7 +52,7 @@ export default function Engine() {
               onFile={(chosen) => (setFile(chosen), setMissing(false))}
               example="engines.txt"
             />
-            <Field label={t("Fleet or aircraft name (optional)")} maxLength={80} value={asset} onChange={(e) => setAsset(e.target.value)} />
+            <Field label={t("Fleet or aircraft name (optional)")} maxLength={64} value={asset} onChange={(e) => setAsset(e.target.value)} />
           </div>
           {missing && (
             <p role="alert" className="text-sm font-medium text-danger">

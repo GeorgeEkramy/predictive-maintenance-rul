@@ -40,7 +40,7 @@ export default function Vibration() {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Card>
           <form onSubmit={submit} className="space-y-3">
-            <Field label={t("Machine name (optional)")} maxLength={80} value={values.asset} onChange={set("asset")} />
+            <Field label={t("Machine name (optional)")} maxLength={64} value={values.asset} onChange={set("asset")} />
             <Field
               label={t("Vibration speed (mm/s RMS)")}
               hint={t("The overall value from 10 to 1000 Hz, measured on a bearing housing. Use the highest direction.")}

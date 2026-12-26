@@ -160,6 +160,11 @@ describe("the checks", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Fan 2" })).toBeInTheDocument();
     expect(screen.getByText("Vibration in mm/s, from the first reading to the latest: 1 to 2.6.")).toBeInTheDocument();
     expect(sent.some((s) => s.url.includes("asset=Fan%202"))).toBe(true);
+    // The label: a code on screen and a second copy that only the printer sees.
+    expect(screen.getAllByRole("img", { name: "Code that opens the history of Fan 2" })).toHaveLength(2);
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    await userEvent.setup().click(screen.getByRole("button", { name: "Print the label" }));
+    expect(print).toHaveBeenCalledOnce();
     expect(await problems()).toEqual([]);
   });
 

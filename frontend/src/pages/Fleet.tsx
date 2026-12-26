@@ -87,7 +87,7 @@ export default function Fleet() {
             </p>
           )}
           <div className="max-w-sm">
-            <Field label={t("Site or line name (optional)")} maxLength={80} value={asset} onChange={(e) => setAsset(e.target.value)} />
+            <Field label={t("Site or line name (optional)")} maxLength={64} value={asset} onChange={(e) => setAsset(e.target.value)} />
           </div>
           {check.isError && <ErrorNote error={check.error} />}
           <Button type="submit" variant="primary" busy={check.isPending}>

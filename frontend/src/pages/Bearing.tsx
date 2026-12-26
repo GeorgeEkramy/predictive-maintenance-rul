@@ -79,7 +79,7 @@ export default function Bearing() {
                 </>
               )}
             </div>
-            <Field label={t("Machine name (optional)")} maxLength={80} value={values.asset} onChange={set("asset")} />
+            <Field label={t("Machine name (optional)")} maxLength={64} value={values.asset} onChange={set("asset")} />
             {check.isError && <ErrorNote error={check.error} />}
             <Button type="submit" variant="primary" busy={check.isPending}>
               {t("Check this bearing")}

@@ -97,3 +97,10 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Printing a machine's label prints the label alone. */
+@media print {
+  body:has(> .print-only) > #root {
+    display: none;
+  }
+}
