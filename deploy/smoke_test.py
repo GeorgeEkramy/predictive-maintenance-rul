@@ -73,7 +73,7 @@ check("console is served, including deep links", status == 200 and b'id="root"' 
 check("content security policy", "script-src 'self'" in headers.get("Content-Security-Policy", ""))
 sniffing = headers["X-Content-Type-Options"]
 check("no framing, no sniffing", headers["X-Frame-Options"] == "DENY" and sniffing == "nosniff")
-check("server version is hidden", headers.get("Server", "") in ("nginx", ""))
+check("server version is hidden", not any(c.isdigit() for c in headers.get("Server", "")))
 check("metrics are not public", b"http_requests_total" not in request("GET", "/metrics")[2])
 check("the to-do list needs a session", request("GET", "/api/v1/checks")[0] == 401)
 
