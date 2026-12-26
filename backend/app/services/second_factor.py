@@ -7,7 +7,7 @@ from ..core.security import SecretBox, new_totp_secret, totp_step
 from ..domain.entities import AuditEvent, SecondFactor, User
 from ..domain.ports import AuditLog, RateLimiter, SecondFactorStore
 
-ISSUER = "Sentinel"
+ISSUER = "Foresight"
 
 
 class SecondFactorRequired(AuthenticationError):
