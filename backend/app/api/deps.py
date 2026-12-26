@@ -7,7 +7,7 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from ..core.errors import AuthenticationError, PermissionDeniedError, RateLimitedError
+from ..core.errors import AuthenticationError, PermissionDeniedError, RateLimitedError, UnavailableError
 from ..core.security import API_KEY_PREFIX
 from ..domain.entities import DEMO_USERNAME, Principal, Role
 from ..infrastructure.repositories import (
@@ -144,6 +144,17 @@ def check_service(session: DbSession, owner: Owner, user: User) -> CheckService:
 
 
 Checks = Annotated[CheckService, Depends(check_service)]
+
+
+def installed(name: str):
+    """The loaded model called ``name``."""
+
+    def dependency(request: Request):
+        if name not in request.app.state.models:
+            raise UnavailableError("This check is not installed on this server.")
+        return request.app.state.models[name]
+
+    return Depends(dependency)
 
 
 def require_admin(user: User) -> Principal:
