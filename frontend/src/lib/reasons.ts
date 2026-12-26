@@ -3,15 +3,11 @@ import { msg, t } from "../i18n";
 
 const SMART: Record<string, string> = {
   smart_3: msg("Spin-up time"),
-  smart_4: msg("Start and stop count"),
   smart_5: msg("Reallocated sectors"),
   smart_9: msg("Power-on hours"),
   smart_10: msg("Spin retries"),
-  smart_12: msg("Power cycles"),
   smart_187: msg("Uncorrectable errors"),
   smart_188: msg("Command timeouts"),
-  smart_192: msg("Emergency head parks"),
-  smart_193: msg("Head load cycles"),
   smart_194: msg("Temperature"),
   smart_197: msg("Sectors waiting to be moved"),
   smart_198: msg("Sectors that could not be read"),

@@ -4,7 +4,7 @@ import { Verdict } from "../components/Verdict";
 import { Button, Card, ErrorNote, Field, PageHeader } from "../components/ui";
 import { msg, t } from "../i18n";
 import { post } from "../lib/api";
-import { chance, decimal } from "../lib/format";
+import { chance, decimal, whole } from "../lib/format";
 import { notify } from "../lib/notify";
 import { diskReading } from "../lib/reasons";
 import type { DiskResult } from "../lib/types";
@@ -86,7 +86,11 @@ export default function Disk() {
         </Card>
         {result && (
           <Verdict id={result.check_id} band={result.band} label={t("Chance of failing within 30 days")} value={chance(result.probability)}>
-            <p>{t("A disk picked at random: {chance}.", { chance: chance(result.usual) })}</p>
+            <p>
+              {result.probability >= 2 * result.usual
+                ? t("That is {times} times the risk of a typical disk.", { times: whole(result.probability / result.usual) })
+                : t("A disk picked at random: {chance}.", { chance: chance(result.usual) })}
+            </p>
             <p className="font-semibold">{t(ADVICE[result.band])}</p>
             <p className="text-ink-soft">
               <bdi>{result.model}</bdi>
