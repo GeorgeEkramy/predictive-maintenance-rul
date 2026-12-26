@@ -1,0 +1,59 @@
+{
+ "failures": 6,
+ "alarmed": 6,
+ "mean": {
+  "pr_auc": 0.884,
+  "roc_auc": 0.924,
+  "share_of_time_in_alarm_before_it": 0.028
+ },
+ "each": [
+  {
+   "file": "001_MetroPT_id_1_air1-M3_tr_20000_1st_34328",
+   "pr_auc": 0.386,
+   "roc_auc": 0.576,
+   "failure_alarmed": true,
+   "first_alarm_hours_before_failure": 16.8,
+   "share_of_time_in_alarm_before_it": 0.004
+  },
+  {
+   "file": "002_MetroPT_id_2_air2-M3_tr_20000_1st_35870",
+   "pr_auc": 0.998,
+   "roc_auc": 1.0,
+   "failure_alarmed": true,
+   "first_alarm_hours_before_failure": 0.1,
+   "share_of_time_in_alarm_before_it": 0.003
+  },
+  {
+   "file": "003_MetroPT_id_3_air3-M3_tr_20000_1st_36692",
+   "pr_auc": 1.0,
+   "roc_auc": 1.0,
+   "failure_alarmed": true,
+   "first_alarm_hours_before_failure": -30.3,
+   "share_of_time_in_alarm_before_it": 0.0
+  },
+  {
+   "file": "004_MetroPT_id_4_air4-M3_tr_20000_1st_32124",
+   "pr_auc": 0.99,
+   "roc_auc": 0.998,
+   "failure_alarmed": true,
+   "first_alarm_hours_before_failure": 33.6,
+   "share_of_time_in_alarm_before_it": 0.067
+  },
+  {
+   "file": "005_MetroPT_id_5_air5-M2_tr_20000_1st_35100",
+   "pr_auc": 0.966,
+   "roc_auc": 0.996,
+   "failure_alarmed": true,
+   "first_alarm_hours_before_failure": 2.0,
+   "share_of_time_in_alarm_before_it": 0.047
+  },
+  {
+   "file": "006_MetroPT_id_6_oil6-M2_tr_20000_1st_34899",
+   "pr_auc": 0.965,
+   "roc_auc": 0.976,
+   "failure_alarmed": true,
+   "first_alarm_hours_before_failure": 26.1,
+   "share_of_time_in_alarm_before_it": 0.048
+  }
+ ]
+}

@@ -13,6 +13,8 @@ LABELS = {
     "rpm": "Shaft speed",
     "errors": "Error log",
     "grade": "Quality grade",
+    "healthy_percent": "Healthy part",
+    "log": "Machine log",
     "machines": "Machine list",
     "maintenance": "Maintenance log",
     "process_c": "Process temperature",
@@ -29,6 +31,7 @@ LABELS = {
     "recovery_code": "Recovery code",
     "role": "Role",
     "username": "Username",
+    "window": "Smoothing",
 }
 
 # pydantic's error type -> (sentence, the name of the limit in its context)
