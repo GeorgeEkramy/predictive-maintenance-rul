@@ -16,6 +16,12 @@ const CHECKS = [
     limit: msg("The data is synthetic. Sudden random failures cannot be foreseen from these readings."),
   },
   {
+    name: msg("Hard disk"),
+    learnt: msg("Daily health reports of hard disks in Backblaze's data centres, with a record of which ones failed."),
+    measured: msg("On three months it had never seen, it warned about 84 of every 100 disks that went on to fail within a month. It also warned on about 5 of every 100 healthy reports."),
+    limit: msg("These are data-centre disks, not laptop disks. Some disks fail with no warning, so keep a backup whatever it says."),
+  },
+  {
     name: msg("Bearing"),
     learnt: msg("Vibration recordings of healthy and damaged bearings from the Case Western Reserve University test rig."),
     measured: msg("On a damage size it had never seen, it told damaged from healthy at least 99 times in 100, and named the part about 2 times in 3. A second, physics-only rule flagged 35 of 36 damaged recordings and none of the healthy ones."),
