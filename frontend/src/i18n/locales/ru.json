@@ -429,6 +429,7 @@
  "Chance of failing before the next look": "Вероятность отказа до следующей проверки",
  "Chance of failure with this setting: {chance}": "Вероятность отказа при этом режиме: {chance}",
  "No part close to failing among {count}": "Ни одна из деталей ({count}) не близка к отказу",
+ "Past the age to replace it. Chance of failing before the next look: {chance}": "Срок замены уже прошёл. Вероятность отказа до следующей проверки: {chance}",
  "Chance of failing before the next look: {chance}": "Вероятность отказа до следующей проверки: {chance}",
  "Chance of failing within 30 days: {chance}": "Вероятность отказа за 30 дней: {chance}",
  "Damage likely at the {part}: {chance}": "Вероятно повреждение детали «{part}»: {chance}",

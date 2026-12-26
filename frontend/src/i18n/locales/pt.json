@@ -429,6 +429,7 @@
  "Chance of failing before the next look": "Chance de falhar antes da próxima verificação",
  "Chance of failure with this setting: {chance}": "Probabilidade de avaria com este ajuste: {chance}",
  "No part close to failing among {count}": "Nenhuma peça perto de falhar entre {count}",
+ "Past the age to replace it. Chance of failing before the next look: {chance}": "Já passou da idade de substituição. Probabilidade de falha antes da próxima verificação: {chance}",
  "Chance of failing before the next look: {chance}": "Chance de falhar antes da próxima verificação: {chance}",
  "Chance of failing within 30 days: {chance}": "Probabilidade de avaria em 30 dias: {chance}",
  "Damage likely at the {part}: {chance}": "Dano provável em: {part} ({chance})",

@@ -40,6 +40,7 @@ function found({ kind, facts }: Check): string {
   if (kind === "tool") return t("Chance of failure with this setting: {chance}", { chance: p });
   if (kind === "part") {
     if (facts.probability === undefined) return t("No part close to failing among {count}", { count: whole(facts.parts ?? 0) });
+    if (facts.due) return t("Past the age to replace it. Chance of failing before the next look: {chance}", { chance: p });
     return t("Chance of failing before the next look: {chance}", { chance: p });
   }
   if (kind === "disk") return t("Chance of failing within 30 days: {chance}", { chance: p });

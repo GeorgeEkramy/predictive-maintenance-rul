@@ -33,6 +33,17 @@ def test_wearing_parts_get_a_replacement_age_and_the_old_one_is_listed_first(cli
     listed = client.get("/api/v1/checks", headers=who).json()["items"]
     assert "Pump seal Pump 2" in {c["asset"] for c in listed}
     assert all(c["kind"] == "part" for c in listed)
+    assert all(c["facts"]["due"] for c in listed)  # both are past the age to replace at
+
+
+def test_a_risky_part_is_not_called_due_before_the_replacement_age(client):
+    who = login(client)
+
+    result = send(client, who, record(running=[("Pump 2", 950)]), planned_cost="990").json()
+
+    assert result["replace_at"] is None or result["replace_at"] > 950
+    (listed,) = client.get("/api/v1/checks", headers=who).json()["items"]
+    assert listed["asset"] == "Pump seal Pump 2" and "due" not in listed["facts"]
 
 
 def test_without_wear_no_schedule_is_suggested(client):

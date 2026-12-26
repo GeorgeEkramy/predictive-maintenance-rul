@@ -32,7 +32,7 @@ export interface Check {
   kind: Kind;
   asset: string;
   severity: Severity;
-  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number; engines?: number };
+  facts: { probability?: number; model?: string; part?: string | null; component?: string; machines?: number; periods?: number; life?: number; parts?: number; engines?: number; due?: boolean };
   created_by: string;
   created_at: string;
   done_at: string | null;

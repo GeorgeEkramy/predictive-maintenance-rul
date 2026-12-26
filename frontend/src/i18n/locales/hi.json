@@ -429,6 +429,7 @@
  "Chance of failing before the next look": "अगली जाँच से पहले ख़राब होने की संभावना",
  "Chance of failure with this setting: {chance}": "इस सेटिंग पर खराबी की संभावना: {chance}",
  "No part close to failing among {count}": "{count} में से कोई पुर्ज़ा ख़राब होने के क़रीब नहीं",
+ "Past the age to replace it. Chance of failing before the next look: {chance}": "बदलने की उम्र पार हो चुकी है। अगली जाँच से पहले खराब होने की संभावना: {chance}",
  "Chance of failing before the next look: {chance}": "अगली जाँच से पहले ख़राब होने की संभावना: {chance}",
  "Chance of failing within 30 days: {chance}": "30 दिनों में खराब होने की संभावना: {chance}",
  "Damage likely at the {part}: {chance}": "{part} में क्षति संभव: {chance}",

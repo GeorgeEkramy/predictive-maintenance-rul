@@ -112,6 +112,8 @@ def check(
     troubled = [p for p in parts if p.band is not Severity.OK][:RECORDED]
     for part in troubled:
         facts = {"probability": part.chance}
+        if replace_at is not None and part.age >= replace_at:
+            facts["due"] = True  # urgent because of its age, whatever the chance says
         checks.record(Kind.PART, f"{label}{part.name}", part.band, facts)
     if not troubled:
         checks.record(Kind.PART, asset, Severity.OK, {"parts": len(parts)})
