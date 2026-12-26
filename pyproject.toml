@@ -30,7 +30,7 @@ dev = [
     "pip-audit>=2.9",
     "pytest>=8.4",
     "pytest-cov>=7.0",
-    "ruff>=0.15",
+    "ruff>=0.17.8",
 ]
 
 [tool.setuptools.packages.find]
