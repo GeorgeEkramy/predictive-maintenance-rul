@@ -1,1 +1,1 @@
-"""Fraud detection API."""
+"""Foresight API: predictive maintenance."""
